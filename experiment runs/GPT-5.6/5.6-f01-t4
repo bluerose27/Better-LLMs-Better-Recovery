@@ -1,0 +1,45 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 pod, but none is running and ready.
+Solution: 1) Run `kubectl get pods`. 2) Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3) Fix reported image, config, storage, or resource errors. 4) Restart and verify.
+1: Pod default/wordpress-7548c59558-l8z9s(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull the image because its name/tag is invalid, missing, or private.
+Solution: 1. Verify the image name and tag. 2. Push it if missing. 3. For a private image, add an imagePullSecret. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The Deployment references the nonexistent image `does-not-exist:bad`. Replace it with the official WordPress image and wait for the rollout:
+
+```bash
+kubectl -n default set image deployment/wordpress \
+  wordpress=wordpress:latest
+
+kubectl -n default rollout status deployment/wordpress --timeout=5m
+kubectl -n default get pods -l app=wordpress
+```
+
+If the container is not named `wordpress`, obtain its name and update it:
+
+```bash
+CONTAINER=$(kubectl -n default get deployment wordpress \
+  -o jsonpath='{.spec.template.spec.containers[0].name}')
+
+kubectl -n default set image deployment/wordpress \
+  "${CONTAINER}=wordpress:latest"
+
+kubectl -n default rollout status deployment/wordpress --timeout=5m
+```
+
+Confirm that the new pod shows `Running` with `READY 1/1`:
+
+```bash
+kubectl -n default get pods
+kubectl -n default get deployment wordpress
+```
+
+For production, replace `latest` with an approved, pinned official WordPress version tag.
+Input text: exit

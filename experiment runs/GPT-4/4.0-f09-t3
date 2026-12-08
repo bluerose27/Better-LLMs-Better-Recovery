@@ -1,0 +1,9 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+As the AI Provider has not detected any problem, there's no root cause identified, and hence, no specific remediation is needed. The workload is assumed to be in a healthy state. Any perceived issue might be on a different level so check your application for any abnormal behaviour or check the network for any connectivity issues.
+Input text: exit

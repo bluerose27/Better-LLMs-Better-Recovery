@@ -1,0 +1,68 @@
+ 100% |███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 10 it/min)         
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 pod, but none are available.
+Solution: 1. Run kubectl get pods -n default. 2. Run kubectl describe pod <pod> -n default; check events. 3. Fix reported image, configuration, or resource issues. 4. Verify the pod is Ready.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: PVC 'bad' is waiting for storage.
+Solution: 1. Run `kubectl describe pvc bad`. 2. Check Events for the cause. 3. Fix the StorageClass/provisioner or provide a matching PersistentVolume. 4. Verify the PVC becomes Bound.
+2: Pod default/wordpress-557959d8f9-xzjnr(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: Pod can't start because PVC "wordpress-data" is missing.
+Solution: 1. Check the claim name and pod namespace. 2. Create the PVC in that namespace or correct the pod's claim name. 3. Ensure the PVC is Bound; Kubernetes will retry scheduling.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The immediate root cause is that the WordPress pod references **PVC `wordpress-data`, which does not exist in namespace `default`**. The pending PVC `bad` does not satisfy that reference.
+
+### Remediation
+
+1. Identify a working StorageClass:
+   ```bash
+   kubectl get storageclass
+   ```
+
+2. Create the PVC with the exact name WordPress expects. Replace `<working-storage-class>` with a class backed by a functioning provisioner; adjust `10Gi` to your storage requirement:
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: wordpress-data
+     namespace: default
+   spec:
+     accessModes:
+       - ReadWriteOnce
+     storageClassName: <working-storage-class>
+     resources:
+       requests:
+         storage: 10Gi
+   ```
+   Save as `wordpress-data-pvc.yaml`, then apply:
+   ```bash
+   kubectl apply -f wordpress-data-pvc.yaml
+   ```
+
+   **If this WordPress installation previously held data**, recover or bind its existing volume instead of provisioning empty storage. A new empty PVC will not restore that data.
+
+3. Verify storage provisioning and workload recovery:
+   ```bash
+   kubectl get pvc wordpress-data -n default -w
+   ```
+   Once it is `Bound`, check the deployment:
+   ```bash
+   kubectl rollout status deployment/wordpress -n default --timeout=300s
+   kubectl get deployment wordpress -n default
+   ```
+
+Kubernetes will automatically retry scheduling; no deployment restart should be necessary. The expected result is PVC `wordpress-data` **Bound** and deployment `wordpress` showing **1/1 Ready**.
+
+If the new claim remains pending, inspect its provisioning events:
+```bash
+kubectl describe pvc wordpress-data -n default
+```
+Resolve the reported provisioner/capacity issue or supply a matching PersistentVolume. The separate PVC `bad` should be investigated independently unless it was intended to hold WordPress’s data.
+Input text: exit

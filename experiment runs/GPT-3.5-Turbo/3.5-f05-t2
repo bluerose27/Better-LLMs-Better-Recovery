@@ -1,0 +1,45 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 35 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check for any errors in the logs of the pods.
+2. Ensure there are enough resources in the cluster.
+3. Scale up the deployment to create new pods.
+4. Verify that the pods are in a running state.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: PersistentVolumeClaim bad is in Pending state.
+Solution: 
+1. Check if the PersistentVolume that the PersistentVolumeClaim is referring to is available.
+2. Ensure that the storage class specified in the PersistentVolumeClaim is supported by the cluster.
+3. Verify if there are enough resources (such as storage capacity) available in the cluster for the PersistentVolumeClaim to be fulfilled.
+2: Pod default/wordpress-557959d8f9-k9nw7(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found.
+Solution: 
+1. Check if the persistent volume claim "wordpress-data" exists in the cluster.
+2. If not, create the persistent volume claim using kubectl create -f {manifest_file.yaml}.
+3. Make sure the persistent volume is properly bound to the claim.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the error related to the Pod default/wordpress-557959d8f9-k9nw7, where the issue is "0/3 nodes are available: persistentvolumeclaim 'wordpress-data' not found", the specific actionable remediation to solve the root cause and restore the affected workload to a healthy state would be:
+
+Actionable Remediation:
+1. Check if the persistent volume claim "wordpress-data" exists in the cluster by running the command: 
+   ```kubectl get persistentvolumeclaims wordpress-data -n <namespace>```
+2. If the persistent volume claim does not exist, create it using the following command:
+   ```kubectl create -f {manifest_file.yaml}```
+   Note: Replace {manifest_file.yaml} with the YAML file that defines the persistent volume claim.
+3. Verify that the persistent volume is properly bound to the claim by checking the status of the persistent volume and the claim.
+   ```kubectl get persistentvolumes``` 
+   ```kubectl get persistentvolumeclaims```
+4. Once the persistent volume claim is created and properly bound, the Pod should be able to access the required storage and come up successfully.
+
+By following these steps, you should be able to resolve the issue and restore the affected workload to a healthy state.
+Input text: exit

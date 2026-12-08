@@ -1,0 +1,94 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpBB expects 1 pod, but none is running or ready.
+Solution: 1. Run `kubectl get pods`. 2. Describe the failed pod and check logs. 3. Fix reported image, config, resource, or health-check errors. 4. Redeploy and verify 1/1 is available.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PVC phpbb-data is Pending because no matching storage is available.
+Solution: 1. Describe the PVC. 2. Check its StorageClass. 3. Fix the provisioner or create a matching PV. 4. Reapply the PVC. 5. Verify it is Bound.
+2: Pod default/phpbb-665bb5ffdc-qvfw8(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: The pod cannot start because its PersistentVolumeClaim (PVC) is missing or not bound to storage.
+Solution: 1. Run `kubectl get pvc`. 2. Create or correct the PVC. 3. Ensure a matching PV/StorageClass exists. 4. Wait for `Bound`, then restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the unbound `phpbb-data` PVC. The pod will remain unschedulable until that claim binds; restarting the Deployment alone will not help.
+
+### 1. Identify a functional StorageClass
+
+```bash
+kubectl describe pvc -n default phpbb-data
+kubectl get storageclass
+kubectl get pvc -n default phpbb-data \
+  -o jsonpath='{.spec.storageClassName}{"\n"}'
+```
+
+Select a StorageClass whose provisioner is installed and healthy. If none exists, repair/install the cluster’s CSI storage provisioner first. Check its controller pods:
+
+```bash
+kubectl get pods -A | grep -Ei 'csi|provisioner|storage'
+```
+
+### 2. Recreate the still-Pending claim with the working StorageClass
+
+Because `storageClassName` is generally immutable, save and recreate the claim. A Pending claim contains no application data.
+
+Set `WORKING_SC` to an actual class shown by `kubectl get storageclass`:
+
+```bash
+WORKING_SC=standard   # replace with the cluster's working StorageClass
+
+kubectl scale deployment/phpbb -n default --replicas=0
+
+kubectl get pvc/phpbb-data -n default -o json |
+  jq --arg sc "$WORKING_SC" '
+    del(
+      .metadata.uid,
+      .metadata.resourceVersion,
+      .metadata.creationTimestamp,
+      .metadata.managedFields,
+      .metadata.finalizers,
+      .status
+    )
+    | .spec.storageClassName = $sc
+  ' > /tmp/phpbb-data-pvc.json
+
+kubectl delete pvc/phpbb-data -n default
+kubectl apply -f /tmp/phpbb-data-pvc.json
+```
+
+Wait for provisioning:
+
+```bash
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/phpbb-data --timeout=180s
+```
+
+If it does not bind, immediately inspect the provisioning error:
+
+```bash
+kubectl describe pvc -n default phpbb-data
+kubectl get events -n default --sort-by='.lastTimestamp' | tail -30
+```
+
+### 3. Restore and verify phpBB
+
+```bash
+kubectl scale deployment/phpbb -n default --replicas=1
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get pod,pvc -n default
+```
+
+The expected state is:
+
+- `phpbb-data`: `Bound`
+- phpBB pod: `Running` and `READY 1/1`
+- Deployment: `1/1` available
+
+Also update the Helm values, GitOps manifest, or original PVC manifest to use the same working StorageClass so a later reconciliation does not recreate the broken configuration.
+Input text: exit

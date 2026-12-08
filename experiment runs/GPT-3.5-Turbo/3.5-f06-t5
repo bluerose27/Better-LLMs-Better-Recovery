@@ -1,0 +1,37 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 40 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: Check the logs for any errors, restart the deployment, verify resource availability, scale up the deployment, and monitor for any changes in status.
+1: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: PersistentVolumeClaim phpbb-data-bad is in Pending state.
+Solution: 
+1. Check the status of the PersistentVolume linked to the PersistentVolumeClaim.
+2. Ensure that the PersistentVolume is available and matches the spec in the PersistentVolumeClaim.
+3. Delete and recreate the PersistentVolumeClaim if necessary.
+2: Pod default/phpbb-665bb5ffdc-pk27c(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found.
+
+Solution: 
+1. Check if the persistent volume claim "phpbb-data" exists in the cluster.
+2. Create the persistent volume claim if it does not exist.
+3. Verify that the persistent volume claim is correctly bound to a persistent volume.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation for the third error (0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found):
+
+1. Check if the persistent volume claim "phpbb-data" exists in the cluster.
+2. Create the persistent volume claim if it does not exist:
+   kubectl create -f <path_to_persistent_volume_claim_yaml_file>
+3. Verify that the persistent volume claim is correctly bound to a persistent volume:
+   kubectl get pvc <persistent_volume_claim_name> -o=jsonpath='{.spec.volumeName}'
+4. If the persistent volume claim is not correctly bound, update the binding:
+   kubectl patch pvc <persistent_volume_claim_name> -p '{"spec": {"volumeName": "<correct_persistent_volume_name>"}}
+5. Monitor the deployment to ensure that the persistent volume claim is now available and correctly bound.
+Input text: exit

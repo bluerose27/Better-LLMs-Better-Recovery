@@ -1,0 +1,39 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 26 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment cannot find any running replicas
+Solution: 
+1. Check if the replica set is properly configured
+2. Verify if any pods are stuck in pending state
+3. Scale up the deployment to create more replicas
+4. Ensure resources are sufficient for new pods.
+1: Pod default/phpbb-c4fb4c47c-h7bhg(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Unable to pull image "does-not-exist:bad" due to insufficient authorization scope.
+
+Solution: 
+1. Check if the image repository "does-not-exist" exists
+2. Make sure you have proper authorization to pull the image
+3. If needed, authenticate with the Docker registry
+4. Retry pulling the image.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation:
+To solve the root cause of the issue and restore the affected workload to a healthy state, you should update the imagePullPolicy in the deployment configuration to "Always" or "IfNotPresent". This will force the deployment to always pull the latest image from the repository and resolve any authorization issues related to pulling the image. 
+
+You can update the imagePullPolicy by editing the deployment.yaml file and adding the following line under the container spec:
+
+```yaml
+spec:
+  containers:
+  - name: <container_name>
+    image: <image_name>
+    imagePullPolicy: Always
+```
+
+Ensure to replace `<container_name>` with the actual name of the container and `<image_name>` with the correct image name. After making this change, apply the updated configuration to the cluster using kubectl apply command. This will trigger a rolling update of the deployment and pull the image with the correct authorization scope, resolving the issue.
+Input text: exit

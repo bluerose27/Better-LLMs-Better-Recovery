@@ -1,0 +1,17 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 pod, but none are ready to serve traffic.
+Solution: 1. Run `kubectl get pods -n default`. 2. Inspect `kubectl describe pod <pod>` and `kubectl logs <pod>` in default. 3. Fix reported image, configuration, or readiness probe issues.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: wordpress-data is waiting for storage.
+Solution: 1. Run kubectl describe pvc wordpress-data. 2. Check Events. 3. Use a valid StorageClass with a working provisioner, or create a matching PersistentVolume. 4. Confirm the claim is Bound.
+2: Pod default/wordpress-557959d8f9-qcx9v(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: The pod can't start on any of the 3 nodes because its storage claims (PVCs) aren't bound.
+Solution: 1. Run kubectl describe pvc <name>. 2. Fix its StorageClass/provisioner or create a matching PV. 3. Confirm the PVC is Bound; the pod will retry.
+
+Interactive mode enabled [type exit to close.]
+Input text: exit

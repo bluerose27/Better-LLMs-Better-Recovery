@@ -1,0 +1,41 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 21 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Kubernetes deployment called 'wordpress' in the 'default' namespace only has 1 replica and none of them are currently running. 
+Solution: Check if there are issues by using command 'kubectl describe pod wordpress'. If it's a problem with resources like CPU or memory, resize them using 'kubectl edit deployment wordpress'.
+1: Pod default/wordpress-557959d8f9-8r8sz(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: This error indicates that none of the 3 Kubernetes nodes are available due to unbound immediate PersistentVolumeClaims. Additionally, something hasn't been found.
+
+Solution: 
+1. Check the status of your nodes using "kubectl get nodes".
+2. Inspect the PersistentVolumeClaims with "kubectl describe pvc".
+3. Bind or create the necessary PersistentVolume based on the claim's requirement.
+2: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+	Error: The storage request 'wordpress-data' is pending and not yet allocated in Kubernetes.
+	Solution: 1. Check the available PersistentVolumes. 2. If none fits the requirement, create a new one. 3. If there are suitable ones, check the events associated with the claim for any issues.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Based on the errors given, the root issue appears to be the state of the PersistentVolumeClaims. Here's a specific set of steps to remediate the issue:
+
+1. Check the available nodes with "kubectl get nodes" command. If the nodes are not in a ready state, investigate further to understand the cause. Make sure that your Kubernetes nodes are all healthy and capable of supporting your workload.
+
+2. Check the PVC status with "kubectl describe pvc wordpress-data". This command will provide detailed information about the persisting issue.
+
+3. If the PVC is 'Pending', then it means the claim is not satisfied because no suitable PersistentVolume is available. The PersistentVolume could be occupied or not adequate to fulfill the claim. Check if there are sufficient PersistentVolumes available and eligible to satisfy the claim request by running "kubectl get pv".
+
+4. If there's no eligible PersistentVolume available you will need to create one that satisfies the requirements of the claim 'wordpress-data'. Note that the storage size, access mode, and storage class should match.
+
+5. Once the PersistentVolume is created it should automatically bind to the existing PVC if it matches requirements.
+
+6. Ensure the Pod 'wordpress-557959d8f9-8r8sz' is running after the PVC issue is resolved. If not, check the Pod's logs by using "kubectl logs wordpress-557959d8f9-8r8sz" and "kubectl describe pod wordpress-557959d8f9-8r8sz" to diagnose the problem. 
+
+7. If the Pod still fails to run after following the above steps, you might need to recreate the Pod or its corresponding Deployment.
+
+Following these steps should solve the root cause and restore the 'wordpress' workload to a healthy state.
+Input text: exit

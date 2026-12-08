@@ -1,0 +1,40 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 39 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment "wordpress" has insufficient running replicas.
+Solution: 
+1. Check the deployment's status using kubectl get deployments.
+2. Scale up the number of replicas using kubectl scale deployment wordpress --replicas=1.
+3. Check if the pods are running with kubectl get pods.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: PersistentVolumeClaim wordpress-data is in Pending state.
+Solution: 
+1. Check if there are any available PersistentVolumes that match the PersistentVolumeClaim.
+2. If not, create a new PersistentVolume that meets the requirements of the PersistentVolumeClaim.
+3. Bind the PersistentVolumeClaim to the newly created PersistentVolume. 
+4. Verify that the PersistentVolumeClaim transitions from Pending to Bound state.
+2: Pod default/wordpress-557959d8f9-56hzc(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check the PersistentVolumeClaims status using kubectl get pvc
+2. Make sure the corresponding PersistentVolume exists and is available
+3. Ensure the pod's storageClassName matches the PVC's storageClassName
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Actionable Remediation:
+1. Check the PersistentVolumeClaims status using kubectl get pvc.
+2. Make sure the corresponding PersistentVolume exists and is available.
+3. Ensure the pod's storageClassName matches the PVC's storageClassName.
+4. If the PersistentVolume is not available, create a new one that matches the requirements of the PersistentVolumeClaim.
+5. Bind the PersistentVolumeClaim to the newly created PersistentVolume.
+6. Verify that the PersistentVolumeClaim transitions from Pending to Bound state.
+7. After completing the above steps, verify that the pod's status transitions to running and the deployment has the necessary replicas available.
+
+Following these steps will address the root cause of the issue and restore the affected workload to a healthy state.
+Input text: exit

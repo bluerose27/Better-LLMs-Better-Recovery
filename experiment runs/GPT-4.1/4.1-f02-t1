@@ -1,0 +1,55 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 33 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Your phpbb deployment wants 1 pod running, but none are actually up and running.
+
+Solution: 1) Run kubectl describe deployment/phpbb to check for issues. 2) Examine pod events and logs. 3) Fix any image, resource, or config errors. 4) Redeploy after resolving errors.
+1: Pod default/phpbb-c4fb4c47c-8llc4(Deployment/phpbb)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't find or access the image "does-not-exist:bad" on Docker Hub.  
+Solution:  
+1. Check if the image name & tag are correct.  
+2. Make sure the image exists on Docker Hub.  
+3. If private, login with correct credentials using kubectl or secret.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Actionable Remediation:**
+
+**Edit your phpbb Deployment to use a valid image name and tag that actually exists on Docker Hub, then redeploy.**
+
+**Step-by-step:**
+
+1. **Edit the Deployment**  
+   Run:
+   ```
+   kubectl edit deployment phpbb
+   ```
+   In the editor, locate the image field under containers. It likely looks like:
+   ```yaml
+   image: does-not-exist:bad
+   ```
+   Replace it with a valid phpbb image, for example:
+   ```yaml
+   image: phpbb:latest
+   ```
+   *Tip: [`phpbb:latest` is the official image on Docker Hub. You can check for available tags here: https://hub.docker.com/_/phpbb)*
+
+2. **Save and exit the editor.**
+
+3. **Monitor pod status:**  
+   Wait a few moments, then check status:
+   ```
+   kubectl get pods -l app=phpbb
+   ```
+   and logs if needed:
+   ```
+   kubectl logs deployment/phpbb
+   ```
+
+**Explanation:**  
+The error is because Kubernetes can’t find or access the specified image (`does-not-exist:bad`). By specifying a correct, existing image (such as `phpbb:latest`), Kubernetes will be able to pull the image, start the pod, and your workload will become healthy.
+Input text: exit

@@ -1,0 +1,26 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 22 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Your Kubernetes Deployment named "phpbb" in the "default" namespace is running 1 replica, but none of them are available because they are not running.
+Solution: Check your Pods' status via 'kubectl get pods -n default'. Inspect logs with 'kubectl logs {pod name} -n default'. Fix any identified errors and re-apply the Deployment with 'kubectl apply -f {your_deployment_file}.yaml'.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+	Error: The PersistentVolumeClaim (storage request by your application in Kubernetes) named 'phpbb-data' is stuck in 'Pending' state and not ready for use.
+
+	Solution: Ensure the storage class used by 'phpbb-data' exists and offers sufficient capacity. Check and correct storage binding issues if any.
+2: Pod default/phpbb-665bb5ffdc-xjfxk(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: No nodes are available for the Kubernetes to function. There are also unattached immediate PersistentVolumeClaims, and something was not found.
+Solution: Check and attach available nodes. Bind PersistentVolumeClaims to the pod. Verify all required components are installed and functioning.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. For Deployment default/phpbb: Use the command 'kubectl get pods -n default' to verify the status of all Pods running under the 'default' namespace. You may find that some Pods are crashing or not starting properly. You can check the logs for each Pod with 'kubectl logs {pod name} -n default' to identify any errors. Resolve any identified issues and After fixing, reapply your deployment file with 'kubectl apply -f {your_deployment_file}.yaml' to attempt to start the Pods again.
+
+2. For PersistentVolumeClaim default/phpbb-data: Start by verifying that your Kubernetes cluster has a storage class available that matches the one requested by your 'phpbb-data' claim. If not, create or adjust the existing storage class to meet the capacity requested. Use the 'kubectl describe pvc phpbb-data -n default' to look at the events and see if there are binding issues and correct them.
+
+3. For Pod default/phpbb-665bb5ffdc-xjfxk: If no nodes are available, your Kubernetes cluster may not have sufficient resources to schedule the Pods. You may need to either adjust the resources requested by your pods or add more nodes to your cluster. For persistent storage, ensure that a Persistent Volume (PV) that satisfies the Persistent Volume Claim (PVC) exists and is not bound to another PVC. In case no such PV exists, create it. Use 'kubectl get pv' to list the available volumes and 'kubectl describe pv {pv_name}' to check its status and bound claim. If required, increase the capacity or create the necessary PV to resolve the unattached immediate PVC.
+Input text: exit

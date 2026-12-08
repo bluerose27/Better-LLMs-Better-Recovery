@@ -1,0 +1,49 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 28 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check pod status using kubectl get pods.
+2. Troubleshoot why pods are not running, look for errors in the pod logs.
+3. Run kubectl describe pod <pod_name> for more details.
+4. Make necessary adjustments to ensure pods start running.
+1: Pod default/wordpress-557959d8f9-k9nw7(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found.
+
+Solution: 
+1. Check if the persistentvolumeclaim "wordpress-data" exists in the cluster.
+2. Create a new persistentvolumeclaim if it doesn't exist or reconfigure the existing one.
+3. Ensure the persistentvolume is properly attached to the node.
+2: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: The PersistentVolumeClaim named 'bad' is currently in a Pending state.
+
+Solution: 
+1. Check if there are enough resources in the cluster to fulfill the claim.
+2. Ensure the StorageClass specified in the claim is available.
+3. Troubleshoot any issues causing the Pending state, such as network problems or misconfigured storage.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the issue of persistentvolumeclaim "wordpress-data" not found, the specific actionable remediation would be to:
+
+1. Check if the persistentvolumeclaim "wordpress-data" exists in the cluster by running:
+   ```
+   kubectl get persistentvolumeclaims
+   ```
+
+2. If the persistentvolumeclaim does not exist, create a new one by defining a PVC yaml file with the necessary specifications and applying it using:
+   ```
+   kubectl apply -f <pvc_yaml_file>
+   ```
+
+3. If the persistentvolumeclaim already exists but is not found, reconfigure it to ensure it is correctly referencing the available persistent volume.
+
+4. Verify that the persistentvolumeclaim is properly attached to the node by checking its status and the associated volumes.
+
+By following these steps, you should be able to resolve the issue of the missing persistentvolumeclaim and restore the affected workload to a healthy state.
+Input text: exit

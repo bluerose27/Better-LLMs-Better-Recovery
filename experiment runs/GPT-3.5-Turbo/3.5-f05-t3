@@ -1,0 +1,41 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the logs for any errors in the deployment.
+2. Ensure there are enough resources (CPU, memory) available.
+3. Scale up the deployment by running: kubectl scale deployment wordpress --replicas=1.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: PersistentVolumeClaim "bad" is stuck in the Pending state.
+Solution: 
+1. Check if the PersistentVolume exists and is available.
+2. Ensure the storage class specified in the PersistentVolumeClaim matches the available storage class.
+3. Check if there are enough resources in the cluster for the PersistentVolumeClaim to be provisioned.
+4. Check if there are any issues with the storage provider.
+2: Pod default/wordpress-557959d8f9-k9nw7(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found.
+
+Solution: 
+1. Check if the persistentvolumeclaim "wordpress-data" exists in the cluster.
+2. If not found, create the persistentvolumeclaim using kubectl create -f <pv-claim.yaml>.
+3. Ensure the persistentvolume is also created and bound to the claim.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the Pod default/wordpress-557959d8f9-k9nw7, the specific actionable remediation would be to:
+
+1. Check if the persistentvolumeclaim "wordpress-data" exists in the cluster.
+2. If not found, create the persistentvolumeclaim using the following command:
+   ```
+   kubectl create -f <pv-claim.yaml>
+   ```
+3. Ensure the persistentvolume is also created and bound to the claim.
+
+Following these steps should resolve the issue and restore the affected workload to a healthy state.
+Input text: exit

@@ -1,0 +1,42 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb expects 1 pod, but none is running and ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, probes, or resources. 4. Run `kubectl rollout restart deployment/phpbb`.
+1: Pod default/phpbb-c4fb4c47c-vlqfm(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull the image because its name/tag is invalid, missing, or private.
+Solution: 1. Verify the image and tag exist. 2. Correct the image name in the manifest. 3. If private, create registry credentials and set imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The deployment was updated to a nonexistent image (`does-not-exist:bad`). Roll it back to the previous working revision:
+
+```bash
+kubectl rollout undo deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+kubectl get pods -n default -l app=phpbb
+```
+
+Confirm the restored image and pod readiness:
+
+```bash
+kubectl get deployment/phpbb -n default \
+  -o jsonpath='{.spec.template.spec.containers[*].image}{"\n"}'
+kubectl get pods -n default -l app=phpbb
+```
+
+If no previous revision exists, replace the bad image with the exact known-good phpBB image and tag used by your environment:
+
+```bash
+kubectl set image deployment/phpbb \
+  phpbb=<registry>/<repository>:<valid-tag> \
+  -n default
+
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+```
+
+Use an immutable, verified tag rather than `latest`.
+Input text: exit

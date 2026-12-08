@@ -1,0 +1,54 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The phpbb deployment wants 1 pod running, but none are actually running.
+
+Solution: Check pod status with kubectl get pods, describe any failing pods for errors, fix the cause (like image issues or misconfig), then redeploy.
+1: Pod default/phpbb-c4fb4c47c-8llc4(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull the image "does-not-exist:bad" because it doesn't exist or you don't have permission.
+
+Solution: 
+1. Check for typos in the image name.
+2. Confirm the image exists in Docker Hub.
+3. If private, add required image pull secrets to your Kubernetes config.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Actionable Remediation:**
+
+The root cause is the pod’s container image reference—`does-not-exist:bad`—which either doesn’t exist or is inaccessible. To fix this and restore the phpbb deployment to a healthy state, update the Deployment to reference a valid and existing PHPBB container image.
+
+**Steps:**
+
+1. **Edit the Deployment to use a valid image:**
+
+```sh
+kubectl -n default edit deployment phpbb
+```
+
+2. **In the editor** that opens, find the section under `spec.containers[]` for the image (currently `does-not-exist:bad`) and replace it with a valid PHPBB image, for example:
+
+```yaml
+image: phpbb:latest
+```
+*(Or specify another known good tag: e.g., `phpbb:3.3.11`)*
+
+3. **Save and exit the editor.** This will trigger Kubernetes to roll out new pods.
+
+4. **Watch the rollout status:**
+
+```sh
+kubectl -n default rollout status deployment phpbb
+```
+
+5. **Verify the new pod is running:**
+
+```sh
+kubectl -n default get pods
+```
+
+**Summary:**  
+Updating the image reference in the `phpbb` Deployment to a valid, accessible PHPBB image will allow Kubernetes to pull the image, start the pod, and restore the deployment to a healthy state.

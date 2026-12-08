@@ -1,0 +1,76 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpBB needs 1 running pod, but none are available.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, resources, or health checks. 4. Restart the deployment.
+1: Pod default/phpbb-665bb5ffdc-qvfw8(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Pod cannot start because its PersistentVolumeClaim is missing or unbound.
+Solution: 1. Run `kubectl get pvc`. 2. Create the missing PVC or fix its StorageClass/PV. 3. Wait for status `Bound`. 4. Restart the pod.
+2: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PVC phpbb-data is waiting for storage.
+Solution: 1. Run `kubectl describe pvc phpbb-data`. 2. Check events. 3. Create a matching PV or set a valid StorageClass. 4. Ensure capacity/access modes match. 5. Reapply and verify with `kubectl get pvc`.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the `phpbb-data` PVC being `Pending`, which prevents the pod from being scheduled. Point the claim at a working StorageClass and allow it to bind.
+
+```bash
+# Confirm available StorageClasses and their provisioners
+kubectl get storageclass
+kubectl describe pvc -n default phpbb-data
+```
+
+Choose a valid StorageClass from the output, preferably the default one:
+
+```bash
+SC=$(kubectl get storageclass \
+  -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
+
+echo "Using StorageClass: $SC"
+test -n "$SC" || { echo "No default StorageClass exists; configure a storage provisioner first."; exit 1; }
+```
+
+Because the PVC is still pending and contains no provisioned data, recreate it with that StorageClass:
+
+```bash
+kubectl scale deployment/phpbb -n default --replicas=0
+
+kubectl get pvc phpbb-data -n default -o json |
+jq --arg sc "$SC" '
+  del(
+    .metadata.annotations,
+    .metadata.creationTimestamp,
+    .metadata.finalizers,
+    .metadata.managedFields,
+    .metadata.resourceVersion,
+    .metadata.uid,
+    .status,
+    .spec.volumeName
+  )
+  | .spec.storageClassName = $sc
+' > /tmp/phpbb-data-pvc.json
+
+kubectl delete pvc phpbb-data -n default
+kubectl apply -f /tmp/phpbb-data-pvc.json
+
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/phpbb-data --timeout=5m
+```
+
+Then restore phpBB:
+
+```bash
+kubectl scale deployment/phpbb -n default --replicas=1
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+kubectl get pods,pvc -n default
+```
+
+Expected result: `phpbb-data` shows `Bound`, and the phpBB pod reaches `Running` and `Ready`.
+
+If no StorageClass exists, install/enable the cluster’s storage provisioner first—for example, the cloud provider CSI driver or a supported local-path provisioner—then mark its StorageClass as default and repeat the PVC recreation.
+Input text: exit

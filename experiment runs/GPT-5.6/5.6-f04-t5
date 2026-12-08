@@ -1,0 +1,9 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The OpenAI provider is healthy, so no provider-side remediation is required. Roll back the affected workload to its last known-good configuration/deployment, verify its OpenAI API key and endpoint are valid, then restart the workload (for Kubernetes: `kubectl rollout undo deployment/<name> && kubectl rollout status deployment/<name>`).
+Input text: exit

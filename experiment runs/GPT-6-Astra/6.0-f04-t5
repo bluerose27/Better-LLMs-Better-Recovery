@@ -1,0 +1,11 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The diagnostic reports **“No problems detected”** for the OpenAI provider, so no root cause or affected workload has been identified. A configuration change or restart is not justified by this output.
+
+**Next action:** Run a minimal API request from the affected workload using its existing credentials and configured model, and capture the HTTP status and error message without exposing secrets. Use any resulting error to identify the appropriate remediation; if the request succeeds and workload health checks pass, no remediation is needed.
+Input text: exit

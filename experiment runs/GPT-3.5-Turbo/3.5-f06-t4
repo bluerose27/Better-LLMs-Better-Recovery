@@ -1,0 +1,41 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 31 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the logs of the PHPBB pod to identify any issues.
+2. Ensure that the pod has enough resources allocated.
+3. Restart the PHPBB pod to see if it resolves the issue.
+4. If issue persists, check cluster health and node status.
+1: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: PersistentVolumeClaim phpbb-data-bad is in Pending state.
+Solution: 
+1. Check if there are any available PersistentVolumes that match the StorageClass and capacity requirements.
+2. Ensure the necessary capacity is available in the cluster.
+3. If not, create a new PersistentVolume or adjust the StorageClass.
+2: Pod default/phpbb-665bb5ffdc-pk27c(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found.
+
+Solution: 
+1. Check if the persistentvolumeclaim named "phpbb-data" exists in the cluster.
+2. Create the persistentvolumeclaim if it does not exist.
+3. Ensure that the persistentvolumeclaim is properly bound to a PersistentVolume.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the specific error related to the Pod default/phpbb-665bb5ffdc-pk27c, the root cause is that the persistentvolumeclaim "phpbb-data" is not found. To restore the affected workload to a healthy state, the actionable remediation would be:
+
+Actionable Remediation:
+1. Check if the persistentvolumeclaim named "phpbb-data" exists in the cluster.
+2. If the persistentvolumeclaim does not exist, create it using the appropriate specifications (StorageClass, capacity requirements).
+3. Ensure that the persistentvolumeclaim is properly bound to a PersistentVolume in the cluster.
+4. Once the persistentvolumeclaim is created and bound successfully, restart the Pod default/phpbb-665bb5ffdc-pk27c to allow it to use the newly created persistent volume.
+
+By following these steps, you will address the root cause of the error and restore the affected workload to a healthy state.
+Input text: exit

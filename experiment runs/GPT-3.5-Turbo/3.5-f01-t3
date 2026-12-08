@@ -1,0 +1,28 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check the logs of the pods to troubleshoot the issue.
+2. Ensure that the pod spec is properly defined in the deployment.
+3. Scale up the deployment to create new replicas using the command "kubectl scale deployment wordpress --replicas=1".
+1: Pod default/wordpress-7548c59558-8ngjn(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Failed to pull and unpack image "docker.io/library/does-not-exist:bad": Pull access denied, repository does not exist or may require authorization.
+
+Solution: 
+1. Ensure the image repository "docker.io/library/does-not-exist:bad" exists.
+2. Check if proper authorization credentials are provided.
+3. Grant sufficient permissions or access to the image repository.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation: 
+1. Update the image repository in the pod spec of the deployment to a valid and accessible image repository.
+2. Make sure to use the correct image name and tag for the container image.
+3. Verify and update the credentials or permissions required to pull the image from the repository.
+4. Redeploy the pod by updating the deployment with the corrected image repository information.
+5. Monitor the deployment to ensure the pod is running successfully with the updated image.
+Input text: exit

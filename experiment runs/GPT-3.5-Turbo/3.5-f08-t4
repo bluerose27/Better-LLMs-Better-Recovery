@@ -1,0 +1,55 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 29 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check the pod status using "kubectl get pods" command.
+2. Troubleshoot the pod that is not running.
+3. Investigate the reason for the pod not running.
+4. Restart the pod using "kubectl delete pod <pod_name>".
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PersistentVolumeClaim phpbb-data is in Pending state.
+Solution: 
+1. Check if the PersistentVolume is available and not in use by another resource.
+2. Make sure there are enough resources in the cluster for the PersistentVolumeClaim to be provisioned.
+3. Check for any errors in the PersistentVolumeClaim definition.
+2: Pod default/phpbb-665bb5ffdc-f522m(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check the PersistentVolumeClaims status using kubectl get pvc
+2. Ensure the appropriate storage class is available
+3. Verify if the PersistentVolume matches the PersistentVolumeClaims
+4. Troubleshoot any storage provisioning issue.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To resolve the issue with the pod "default/phpbb-665bb5ffdc-f522m" having unbound immediate PersistentVolumeClaims, follow these specific actionable steps:
+
+1. Check the PersistentVolumeClaims status using the command: 
+   ```
+   kubectl get pvc
+   ```
+
+2. Ensure that the appropriate storage class is available in the cluster by running:
+   ```
+   kubectl get storageclass
+   ```
+
+3. Verify if the PersistentVolume matches the PersistentVolumeClaims by checking the specifications of both using:
+   ```
+   kubectl describe pv <persistentvolume_name>
+   kubectl describe pvc <persistentvolumeclaim_name>
+   ```
+
+4. Troubleshoot any storage provisioning issue by examining the events related to the PersistentVolumeClaims using:
+   ```
+   kubectl describe pvc <persistentvolumeclaim_name>
+   ```
+
+By following these steps and addressing any issues found during the troubleshooting process, you should be able to resolve the unbound immediate PersistentVolumeClaims error and restore the affected workload to a healthy state.
+Input text: exit

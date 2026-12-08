@@ -1,0 +1,26 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 22 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Deployment "wordpress" in the "default" namespace has one pod replica that hasn't started successfully and is not running.
+Solution: 1. Use "kubectl describe pods -n default" to view the pod status and error messages. 2. Correct any identified misconfigurations or issues. 3. Apply the changes with "kubectl apply".
+1: Pod default/wordpress-7548c59558-djwzt(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The system attempted to pull a non-existent image, or could not access the image due to insufficient authorization.
+Solution: Verify the image name and its existence in the library. If it exists, make sure the correct access rights or credentials are provided.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Please follow these steps to fix the issue:
+
+1. Open up the deployment configuration for 'wordpress' by executing `kubectl edit deployment/wordpress -n default`
+2. In the configuration, locate the part where the image `does-not-exist:bad` is mentioned, it should be under spec -> template -> spec -> containers -> image. 
+3. Replace `does-not-exist:bad` with the correct image name and tag. If the image is in a private repository, ensure that you have the necessary credentials and the imagePullSecrets are correctly set up in the deployment configuration.
+4. Save the configuration and exit the editor.
+5. The Kubernetes deployment will update the pods with new configuration automatically. If not, trigger a rollout by executing `kubectl rollout restart deployment/wordpress -n default`
+6. Monitor the status of the pod and ensure that they start up successfully by executing `kubectl get pods -n default` 
+
+These steps should help in pulling the correct image and running the pods successfully, thereby restoring the affected workload to a healthy state.
+Input text: exit

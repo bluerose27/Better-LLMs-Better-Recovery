@@ -1,0 +1,9 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+No provider-side issue was detected, so no remediation is required for OpenAI. Do not restart or modify the workload based on this check. If it remains unhealthy, inspect its application logs and Kubernetes events to identify a non-provider cause—such as invalid credentials, network egress failure, or resource exhaustion—before applying a targeted fix.
+Input text: exit

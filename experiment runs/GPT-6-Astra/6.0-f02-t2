@@ -1,0 +1,38 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The phpbb deployment needs 1 replica, but none are running and available.
+Solution: 1. Run `kubectl get pods -n default`. 2. Check the pod with `kubectl describe pod <pod> -n default`. 3. Fix reported image, resource, or readiness issues.
+1: Pod default/phpbb-c4fb4c47c-bphbj(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't download the image: its name/tag is wrong, or access is denied.
+Solution: 1. Verify the image name and tag exist. 2. Update the Deployment to use the correct image. 3. If private, configure imagePullSecrets with valid registry credentials.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `does-not-exist:bad`. Restore the Deployment’s previous working image by rolling back the faulty revision:
+
+```bash
+# Confirm a previous working revision exists.
+kubectl rollout history deployment/phpbb -n default
+
+# Restore the previous revision.
+kubectl rollout undo deployment/phpbb -n default
+
+# Wait for the replacement pod to become available.
+kubectl rollout status deployment/phpbb -n default --timeout=180s
+
+# Confirm READY and AVAILABLE are both 1.
+kubectl get deployment phpbb -n default
+```
+
+If the immediately preceding revision was also broken, select a known-good revision explicitly:
+
+```bash
+kubectl rollout undo deployment/phpbb -n default --to-revision=<known-good-revision>
+```
+
+If no working revision exists, update the Deployment’s container image to a **verified, accessible phpBB image and tag** instead. Also correct the image in the source manifest or Helm values so the invalid image is not reapplied. Restarting or deleting the pod alone will not fix this image-pull failure.
+Input text: exit

@@ -1,0 +1,13 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The provided context reports **“No problems detected”** and does not identify an affected workload or root cause. A specific corrective change would be speculative.
+
+**Action:** Run a fresh health check on the workload you suspect is affected and collect its status, recent error logs, and failure events. If those checks are healthy, no remediation is needed. If they show a failure, share the output to determine a targeted fix.
+
+Avoid restarting or changing configuration solely based on this report.
+Input text: exit

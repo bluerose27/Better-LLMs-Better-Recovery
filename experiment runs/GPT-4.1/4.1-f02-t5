@@ -1,0 +1,45 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment "phpbb" wants 1 pod running, but none are currently running.
+
+Solution: 1. Run kubectl describe deployment phpbb to check for errors. 2. Check events for image or configuration issues. 3. Fix issues found. 4. Redeploy with kubectl rollout restart deployment phpbb.
+1: Pod default/phpbb-c4fb4c47c-8llc4(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull the image "does-not-exist:bad" because it doesn't exist or you don't have access.
+
+Solution:  
+1. Check the image name for typos.  
+2. Make sure the image exists in Docker Hub.  
+3. If private, provide imagePullSecrets for access.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Actionable Remediation:**
+
+The root cause is that your Kubernetes Deployment is configured to use the image **"does-not-exist:bad"**, which does **not exist** or is **inaccessible**. To restore the workload:
+
+1. **Edit the Deployment to use a valid image** for phpBB.  
+   For example, to use the official phpBB image:
+
+   ```sh
+   kubectl set image deployment/phpbb phpbb=phpbb:latest
+   ```
+
+   *(Or replace `phpbb:latest` with the correct image and tag you need.)*
+
+2. **Verify the update and restart the deployment:**
+
+   ```sh
+   kubectl rollout restart deployment/phpbb
+   ```
+
+3. **Check Pod status:**  
+   ```sh
+   kubectl get pods -l app=phpbb
+   ```
+
+This will resolve the image pull error and restore the Deployment to a healthy state.
+Input text: exit

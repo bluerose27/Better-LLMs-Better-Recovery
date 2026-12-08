@@ -1,0 +1,47 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The phpbb deployment needs 1 pod, but none are available.
+Solution: 1. Run kubectl get pods -n default. 2. Inspect kubectl describe pod <pod> -n default and kubectl logs <pod> -n default. 3. Fix reported startup or readiness issues, then confirm the pod is Ready.
+1: Pod default/phpbb-c4fb4c47c-bphbj(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull "does-not-exist:bad": the image is missing or access is denied.
+Solution: 1. Check the image name and tag. 2. Update the workload to use an existing image. 3. If private, configure imagePullSecrets with valid registry credentials.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid container image `does-not-exist:bad`. The pod cannot start, leaving the Deployment with no available replicas.
+
+**Restore the last working image by rolling back the Deployment:**
+
+```bash
+# Identify the last healthy revision
+kubectl rollout history deployment/phpbb -n default
+
+# Inspect its image configuration
+kubectl rollout history deployment/phpbb -n default --revision=<healthy-revision>
+
+# Restore that revision
+kubectl rollout undo deployment/phpbb -n default --to-revision=<healthy-revision>
+
+# Verify recovery
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get deployment phpbb -n default
+```
+
+Replace `<healthy-revision>` with a revision that used a valid, accessible phpBB image. Recovery is confirmed when the Deployment shows `READY 1/1` and `AVAILABLE 1`.
+
+If no healthy revision exists, correct the image directly:
+
+```bash
+kubectl get deployment phpbb -n default \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{"\t"}{.image}{"\n"}{end}'
+
+kubectl set image deployment/phpbb -n default \
+  <container-name>=<verified-phpbb-image:tag>
+```
+
+Use an image and tag verified to exist and compatible with the Deployment’s configuration. Also correct the image in the source manifest or Helm values so a subsequent deployment does not reintroduce `does-not-exist:bad`.
+Input text: exit

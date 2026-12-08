@@ -1,0 +1,37 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 36 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check if there are any issues with the pod scheduling.
+2. Verify if the pod containers are crashing or not starting properly.
+3. Check for any resource constraints causing the pods to not run.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PersistentVolumeClaim phpbb-data is in Pending state.
+Solution: 
+1. Check if the persistent volume that is bound to the claim is available.
+2. Make sure there are no capacity constraints in the storage class.
+3. Ensure proper permissions and access modes are set for the persistent volume.
+4. Check if the underlying storage provider is running correctly.
+2: Pod default/phpbb-665bb5ffdc-f522m(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check if there are any available nodes in the cluster.
+2. Make sure the PersistentVolumeClaims are properly bound to PersistentVolumes.
+3. Ensure that the PersistentVolumes are provisioned and available for use.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the first error regarding the deployment default/phpbb with 1 replica but none running, the specific actionable remediation would be to:
+
+1. Check the pod scheduling by running the command `kubectl describe pod <pod-name>` to see if there are any issues with scheduling the pod on a node.
+2. Verify if the pod containers are crashing by checking the pod logs using `kubectl logs <pod-name>` and troubleshoot any errors.
+3. Check for any resource constraints causing the pods to not run by examining the resource requests and limits specified in the pod manifest and adjusting them if necessary.
+
+By following these steps, you should be able to address the root cause of the deployment not having any running replicas and restore the affected workload to a healthy state.
+Input text: exit

@@ -1,0 +1,46 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpBB expects 1 pod, but none is running and ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix the reported image, config, resource, or probe issue. 4. Run `kubectl rollout restart deploy/phpbb`.
+1: Pod default/phpbb-8bb649469-tcljs(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: The image lacks a version compatible with the node’s OS/CPU architecture.
+Solution: 1. Check node architecture. 2. Build and push a matching or multi-platform image. 3. Update the image tag in the workload. 4. Restart the rollout.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The pod cannot start because `cbudihar/bad1:latest` has no image manifest matching the Kubernetes node’s CPU architecture. Rebuild and publish the image as multi-platform, then update the Deployment to use an immutable tag.
+
+```bash
+# Run from the directory containing the application's Dockerfile.
+docker buildx create --name multiarch --use 2>/dev/null || docker buildx use multiarch
+docker buildx inspect --bootstrap
+
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t docker.io/cbudihar/bad1:20260923 \
+  --push .
+```
+
+Confirm the Deployment’s container name:
+
+```bash
+kubectl -n default get deployment phpbb \
+  -o jsonpath='{.spec.template.spec.containers[*].name}{"\n"}'
+```
+
+Assuming it is named `phpbb`, deploy the corrected image:
+
+```bash
+kubectl -n default set image deployment/phpbb \
+  phpbb=docker.io/cbudihar/bad1:20260923
+
+kubectl -n default rollout status deployment/phpbb --timeout=5m
+kubectl -n default get pods -l app=phpbb -o wide
+```
+
+If the container has a different name, replace the first `phpbb` in the `set image` command with that name. The Deployment update automatically creates a new pod; a separate rollout restart is unnecessary. If the registry is private, also configure an `imagePullSecret` before updating the image.
+Input text: exit

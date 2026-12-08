@@ -1,0 +1,50 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb needs 1 pod, but none is running and ready.
+Solution: 1) Run `kubectl get pods`. 2) Use `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3) Fix the reported image, config, probe, or resource issue. 4) Restart and confirm 1/1 Ready.
+1: Pod default/phpbb-8bb649469-tcljs(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: The image lacks a version compatible with the Kubernetes node’s OS/CPU architecture.
+Solution: 1. Check node architecture. 2. Build and push the image for that platform (or as multi-arch). 3. Update the image tag. 4. Restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The pod cannot start because `cbudihar/bad1:latest` has no image manifest matching the node’s OS/CPU architecture. Publish a compatible image and update the Deployment:
+
+```bash
+# Identify the required platform
+NODE=$(kubectl get pod phpbb-8bb649469-tcljs -n default \
+  -o jsonpath='{.spec.nodeName}')
+
+kubectl get node "$NODE" \
+  -o custom-columns=OS:.status.nodeInfo.operatingSystem,ARCH:.status.nodeInfo.architecture
+```
+
+From the phpBB image source directory, build and publish a multi-architecture image:
+
+```bash
+docker buildx create --name multiarch --use 2>/dev/null || docker buildx use multiarch
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t cbudihar/bad1:phpbb-fixed \
+  --push .
+```
+
+Update the workload to use the fixed, immutable tag:
+
+```bash
+CONTAINER=$(kubectl get deployment phpbb -n default \
+  -o jsonpath='{.spec.template.spec.containers[0].name}')
+
+kubectl set image deployment/phpbb -n default \
+  "$CONTAINER=cbudihar/bad1:phpbb-fixed"
+
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+kubectl get pods -n default -l app=phpbb
+```
+
+Confirm the replacement pod reports `1/1 Running`. If the source image should come from a different repository, replace `cbudihar/bad1:phpbb-fixed` with a verified phpBB image tag that explicitly supports the architecture shown by the node command.
+Input text: exit

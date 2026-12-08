@@ -1,0 +1,26 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 21 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The deployment 'phpbb' in the default namespace has one replica intended but none are available and running as expected.
+Solution: 
+1. Check the pod status using "kubectl get pods".
+2. Review pod logs by "kubectl logs {pod-name}".
+3. If issue persists, restart the pods.
+1: Pod default/phpbb-c4fb4c47c-ptzmh(Deployment/phpbb)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The system failed to pull the specified image from Docker because the image either doesn't exist, the server required authorization or there is an issue with the server's scope. 
+
+Solution: Check whether the image exists on Docker. If it does, ensure you've the right access permissions and server scope is accurately configured.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. Double-check the image name and tag - "docker.io/library/does-not-exist:bad". Make sure that the image exists in the Docker repository and that the name and tag are correct.
+2. If the image requires authorization to access, ensure that the appropriate Docker credentials have been provided. If they aren't provided, log into Docker using "docker login" and input the necessary credentials.
+3. Verify that the image repository's scope is correctly configured - the error message suggests there might be an issue with the repository's 'scope'. Check the repository settings and ensure it's set to public if it's supposed to be accessible or ensure the correct access controls are in place if it's private.
+4. Locally pull the image to confirm no issues with the image itself. Use the command "docker pull docker.io/library/does-not-exist:bad" to verify.
+5. If all these steps are confirmed and the problem persists, it could be an issue on the server side. You may need to contact the Docker support team for further assistance.
+6. Once the image issue is resolved, the pods should automatically restart and pull the correct image. If not, manually restart the pods.
+Input text: exit

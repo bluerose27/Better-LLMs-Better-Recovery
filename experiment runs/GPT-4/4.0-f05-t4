@@ -1,0 +1,43 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The 'wordpress' deployment in the 'default' namespace has only 1 replica that is not currently running.
+
+Solution: 
+
+1. Run 'kubectl describe pods' to see the issues on your pods.
+2. If there are error messages, fix according to error.
+3. Once fixed, apply changes with 'kubectl apply'.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: The PersistentVolumeClaim named "bad" is still in a "Pending" state in Kubernetes, meaning it can't be used because it's waiting to be bound to a Persistent Volume.
+Solution: Check storage classes. If no storage classes available, create one. Ensure one persistent volume matches claim's storage size and access mode.
+2: Pod default/wordpress-557959d8f9-s4t9l(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: The error message indicates that none of the three nodes are available because the Persistent Volume Claim (PVC) "wordpress-data" could not be found.
+
+Solution: 
+1. Double-check that the PVC "wordpress-data" is created.
+2. Verify its availability status using 'kubectl get pvc'.
+3. If not, create a new PVC with the name "wordpress-data".
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To resolve these issues and restore the affected workload to a healthy state, follow these steps:
+
+1. Run `kubectl describe pods` command to find the root cause of unavailability of the 'wordpress' pod.
+2. Analyze the error messages and fix any issues.
+3. Apply the changes with `kubectl apply -f <your_yaml_file>`.
+4. Check the storage classes available in your Kubernetes cluster using `kubectl get storageclass`.
+5. If no storage classes are available or suitable, create one using `kubectl apply -f <your_storageclass_yaml_file>`.
+6. Make sure there is a persistent volume available that matches the PersistentVolumeClaim's storage size and access mode.
+7. If the PersistentVolumeClaim named "bad" is still in 'Pending' state, consider deleting and recreating it.
+8. Run `kubectl get pvc` to check the availability status of "wordpress-data".
+9. If "wordpress-data" is not present or not available, create a new Persistent Volume Claim with the name "wordpress-data" using `kubectl apply -f <your_pvc_yaml_file>`.
+10. Make sure the storage requirements for "wordpress-data" are met (storage size, access modes, etc.).
+11. If any persistent volume is not bound or not in 'Available' state, diagnose with `kubectl describe pv <your_pv>` and fix any issues.
+
+Once these steps are accomplished, the 'wordpress' deployment should be up and running. Constantly monitor the pods, deployment, Persistent Volume Claims and Persistent Volumes to ensure they remain in a healthy state.
+Input text: exit

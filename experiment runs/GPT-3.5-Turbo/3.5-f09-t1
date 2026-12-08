@@ -1,0 +1,8 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The specific actionable remediation to solve the root cause and restore the affected workload to a healthy state would be to increase the available resources, such as memory or CPU, for the workload experiencing issues. This can help alleviate any performance bottlenecks or resource constraints that may be causing the problem. Additionally, optimizing the workload's configuration or scaling it horizontally to distribute the workload across multiple instances could also help improve its performance and address any underlying issues.

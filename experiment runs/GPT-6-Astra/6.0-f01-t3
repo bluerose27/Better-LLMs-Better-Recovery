@@ -1,0 +1,36 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 replica, but none are ready to serve traffic.
+Solution: 1) Run kubectl get pods -n default. 2) Run kubectl describe pod <pod> and kubectl logs <pod> in that namespace. 3) Fix the reported issue and verify the pod becomes Ready.
+1: Pod default/wordpress-7548c59558-fl5kx(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull the image: it doesn't exist or needs authentication.
+Solution: 1. Check the image name and tag in your Deployment. 2. Replace does-not-exist:bad with a valid image. 3. If private, add imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The Deployment has no ready replicas because its Pod references the invalid image `does-not-exist:bad`. Update the **Deployment**, not the individual Pod, to use a valid WordPress image.
+
+```bash
+# Find the container referencing the invalid image.
+kubectl get deployment wordpress -n default \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{"\t"}{.image}{"\n"}{end}'
+
+# Replace <container-name> with the name shown for does-not-exist:bad.
+kubectl set image deployment/wordpress -n default \
+  <container-name>=wordpress:6.8.3-apache
+
+# Wait for the replacement Pod to become ready.
+kubectl rollout status deployment/wordpress -n default --timeout=180s
+
+# Confirm that READY and AVAILABLE are both 1.
+kubectl get deployment wordpress -n default
+```
+
+If this workload requires a customized WordPress image, use its known-good image and tag instead of the official image above. Update the image in the source manifest or Helm values as well so the invalid image is not reapplied.
+
+If the rollout still fails, inspect the replacement Pod’s events and logs for any additional configuration issues.
+Input text: exit

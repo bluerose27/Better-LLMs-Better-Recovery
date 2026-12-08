@@ -1,0 +1,34 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 ready pod, but none are available.
+Solution: 1. Run `kubectl get pods -n default`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix reported image, config, resource, or readiness issues. 4. Verify the pod is Ready.
+1: Pod default/wordpress-7548c59558-fl5kx(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull the image: it doesn't exist or requires login.
+Solution: 1. Check the image name and tag in your Deployment. 2. Replace does-not-exist:bad with a valid image. 3. If private, add imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `does-not-exist:bad`. Update the WordPress Deployment to use a valid WordPress image, which will trigger a new rollout:
+
+```bash
+# Identify the container using the invalid image.
+kubectl get deployment wordpress -n default \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{"\t"}{.image}{"\n"}{end}'
+
+# Replace <container-name> with that container's name.
+kubectl set image deployment/wordpress -n default \
+  <container-name>=wordpress:6.8.3-apache
+
+# Wait for the replacement pod to become ready.
+kubectl rollout status deployment/wordpress -n default --timeout=180s
+
+# Confirm that READY and AVAILABLE are both 1.
+kubectl get deployment wordpress -n default
+```
+
+If this workload requires a custom WordPress image, use its correct, published image reference instead. Persist the corrected image in the Deployment manifest or Helm/GitOps configuration so it is not reverted.
+Input text: exit

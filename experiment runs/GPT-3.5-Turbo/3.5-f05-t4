@@ -1,0 +1,36 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the deployment status using "kubectl get deployments".
+2. Identify the issue by checking the logs or events using "kubectl describe deployment default/wordpress".
+3. Scale up the deployment with "kubectl scale deployment default/wordpress --replicas=1".
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: PersistentVolumeClaim bad is in Pending state.
+Solution: 
+1. Check if the storage class specified in the PersistentVolumeClaim exists.
+2. Ensure the PersistentVolume that matches the PersistentVolumeClaim is available.
+3. Troubleshoot any issues with the storage backend or cluster connectivity.
+2: Pod default/wordpress-557959d8f9-k9nw7(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found.
+
+Solution: 
+1. Verify the existence of the persistentvolumeclaim "wordpress-data".
+2. If the claim does not exist, create it using kubectl create -f <your-persistentvolumeclaim.yaml>.
+3. Check if the node is ready and has enough resources for the claim to be provisioned.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation: 
+1. Run the command "kubectl get persistentvolumeclaims" to check if the persistentvolumeclaim "wordpress-data" exists.
+2. If the claim does not exist, create it by running "kubectl create -f <your-persistentvolumeclaim.yaml>" with the appropriate configuration for your workload.
+3. Once the persistentvolumeclaim is created, ensure that the node where the pod is scheduled has enough resources available for the claim to be provisioned successfully.
+4. Check the status of the node using "kubectl get nodes" and troubleshoot any issues related to resource availability or connectivity.
+5. Scale down the deployment if needed and then scale it back up to ensure the pod can be scheduled on a suitable node with the required persistent volume claim.
+Input text: exit

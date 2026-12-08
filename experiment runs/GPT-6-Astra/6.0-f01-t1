@@ -1,0 +1,24 @@
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid container image `docker.io/library/does-not-exist:bad`. Replace it with a valid WordPress image in the Deployment.
+
+```bash
+# Get the name of the container using the invalid image.
+CONTAINER=$(kubectl get deployment wordpress -n default \
+  -o jsonpath='{.spec.template.spec.containers[?(@.image=="docker.io/library/does-not-exist:bad")].name}')
+
+# Update that container to an existing WordPress image.
+kubectl set image deployment/wordpress -n default \
+  "$CONTAINER=docker.io/library/wordpress:6.8.3-apache"
+
+# Wait for the replacement pod to become ready.
+kubectl rollout status deployment/wordpress -n default --timeout=300s
+
+# Confirm that AVAILABLE is 1.
+kubectl get deployment wordpress -n default
+```
+
+If your application requires a different WordPress version, use its approved, existing image tag instead. Persist the corrected image in the Deployment manifest or Helm values so future deployments do not reintroduce the invalid reference.
+
+This resolves the reported image-pull failure; if readiness still fails afterward, inspect the new pod’s logs for a separate configuration or database issue.
+Input text: exit

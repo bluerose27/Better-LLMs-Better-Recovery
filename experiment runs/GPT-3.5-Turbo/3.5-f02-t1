@@ -1,0 +1,25 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the deployment status using kubectl get deployments.
+2. Investigate why the replicas are not available or not running.
+3. Make sure resources are available and there are no errors in the deployment configuration.
+4. Scale the deployment with kubectl scale deployment default/phpbb --replicas=1.
+1: Pod default/phpbb-c4fb4c47c-brnsh(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Failed to pull and unpack image due to pull access denied with insufficient scope.
+
+Solution: 
+1. Check your credentials and ensure they have permission to access the repository.
+2. Update your Kubernetes secret with the correct credentials.
+3. Delete the pod for Kubernetes to recreate with updated credentials.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Actionable remediation: Update the Kubernetes secret with the correct credentials to ensure permission to access the repository, then delete the pod for Kubernetes to recreate with the updated credentials. This will resolve the root cause of the issue and restore the affected workload to a healthy state.
+Input text: exit

@@ -1,0 +1,9 @@
+AI Provider: openai
+
+No problems detected
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+No remediation is required because no fault or root cause was detected. Leave the workload unchanged and verify its readiness/liveness probes and recent logs; if it remains healthy, close the incident.
+Input text: exit

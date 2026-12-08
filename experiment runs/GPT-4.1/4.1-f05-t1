@@ -1,0 +1,77 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Your wordpress Deployment asked for 1 running pod, but none are running right now.
+
+Solution: Check pod status with kubectl get pods. Use kubectl describe pod <pod-name> to see errors. Fix image errors, crash loops, or missing resources, then redeploy.
+1: Pod default/wordpress-557959d8f9-fcpw5(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: Kubernetes can't start your pod because the required PersistentVolumeClaim "wordpress-data" doesn't exist.
+Solution: 1. Create a PersistentVolumeClaim named "wordpress-data". 2. Reapply your deployment. 3. Wait for the pod to start.
+2: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: The PersistentVolumeClaim named "bad" is stuck in Pending state because it can't find a suitable PersistentVolume to bind to.
+
+Solution:  
+1. Check PVC storageClass and size.  
+2. Make sure a matching PersistentVolume exists.  
+3. Create a compatible PersistentVolume if missing.  
+4. Wait and retry.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+### Root Cause
+The Wordpress pod cannot start because the required PersistentVolumeClaim (PVC) named **wordpress-data** does not exist. Kubernetes cannot mount the necessary storage, so the pod does not run.
+
+---
+
+### Remediation Steps
+
+1. **Create the "wordpress-data" PersistentVolumeClaim**  
+   Prepare a YAML manifest for the PVC (adjust size and storageClassName as needed):
+
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: wordpress-data
+     namespace: default
+   spec:
+     accessModes:
+       - ReadWriteOnce
+     resources:
+       requests:
+         storage: 10Gi
+     storageClassName: standard # Or the class you intend to use
+   ```
+
+2. **Apply the PVC definition:**
+   ```sh
+   kubectl apply -f wordpress-data-pvc.yaml
+   ```
+
+3. **Verify the PVC is Bound:**
+   ```sh
+   kubectl get pvc wordpress-data -n default
+   ```
+   Ensure STATUS is **Bound**. If it remains Pending, check for available PersistentVolumes and StorageClasses.
+
+4. **Re-deploy or restart the Wordpress deployment:**
+   If the pod does not automatically restart:
+   ```sh
+   kubectl delete pod -l app=wordpress -n default
+   ```
+   (Kubernetes will recreate the pod.)
+
+5. **Confirm the pod is running:**
+   ```sh
+   kubectl get pods -n default
+   ```
+
+---
+
+**Summary**:  
+Create and ensure the binding of the "wordpress-data" PVC. This will allow the Wordpress pod to start successfully.
+Input text: exit

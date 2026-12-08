@@ -1,0 +1,48 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 39 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the deployment configuration for any errors.
+2. Ensure that the replica count is set correctly.
+3. Verify that the pods are not being stuck in a pending state.
+4. Check for any issues with the underlying nodes.
+5. Restart the deployment if needed.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PersistentVolumeClaim phpbb-data is in Pending state.
+Solution: 
+1. Check if the PersistentVolume exists and is available.
+2. Ensure the StorageClass is properly configured.
+3. Verify if resources like storage are available in the cluster.
+4. Check for any events or errors related to the PersistentVolumeClaim.
+2: Pod default/phpbb-665bb5ffdc-f522m(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check if there are any available nodes for the pod to be scheduled on.
+2. Ensure that the PersistentVolumeClaims are correctly defined and bound to the pod.
+3. Investigate any error messages related to volumes or storage classes.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To resolve the issue of 0/3 nodes being available due to unbound PersistentVolumeClaims for the pod "default/phpbb-665bb5ffdc-f522m", follow these specific actionable steps:
+
+1. Check if there are any available nodes for the pod to be scheduled on by running the command `kubectl get nodes` to ensure there are nodes with available resources.
+
+2. Verify that the PersistentVolumeClaims are correctly defined and bound to the pod by checking the PVC status using `kubectl get pvc`.
+
+3. If the PVC is not bound, check if the PersistentVolume exists and is available by running `kubectl get pv`.
+
+4. Ensure that the StorageClass used by the PVC is properly configured and compatible with the PV by checking the StorageClass details with `kubectl get sc`.
+
+5. If the PVC is still pending, verify if there are enough resources like storage available in the cluster for the PVC to be provisioned.
+
+6. Investigate any error messages related to volumes or storage classes that may provide additional clues on why the PVC is not being bound.
+
+By following these steps, you should be able to address the unbound PersistentVolumeClaims issue and restore the affected workload to a healthy state.
+Input text: exit

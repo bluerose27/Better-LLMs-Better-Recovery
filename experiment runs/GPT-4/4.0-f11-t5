@@ -1,0 +1,28 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 24 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The Kubernetes deployment phpbb in the default namespace has instructed for a pod to be running, but currently, there are none.
+
+Solution: 1. Check the pod status with 'kubectl get pods -n default'.
+2. Review logs of the failing pods with 'kubectl logs <pod_name> -n default'.
+3. Resolve any identified issue.
+1: Pod default/phpbb-8bb649469-zzkjv(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: The system failed to pull the Docker image "cbudihar/bad1:latest" because there is no matching platform in the manifest.
+Solution: 1. Check the image name and tag for any errors. 2. Ensure that the platform you're running on supports the Docker image. 3. Pull the image manually to test.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. Verify if the Docker image "cbudihar/bad1:latest" exists in the Docker repository. You can do this by running `docker pull cbudihar/bad1:latest` on your local machine or any other machine that has Docker installed. The "latest" tag implies the most recent version, and it could be that this particular version doesn't exist or failed to build.
+   
+2. If above step is successful, ensure that the Docker image platform matches the platform of your Kubernetes nodes. You can check the node architectures by running `kubectl get nodes -o wide`. If there is a mismatch between the Docker image platform and your Kubernetes node platform, you will either need to find or build an image that is compatible with your node platform.
+
+3. If the Docker image isn't compatible with the Kubernetes node or doesn't exist, you will need to build a new Docker image or find an existing one that it compatible. Once you've found an appropriate Docker image, you can update your Kubernetes deployment to use the new image by running `kubectl set image deployment/phpbb phpbb=new_image_name -n default` and then apply it to the Kubernetes cluster by running `kubectl apply -f deployment.yaml -n default`.
+
+4. After the new image is set, monitor the status of your pods by running `kubectl get pods -n default`. Also, check the logs of the pods to see if any errors occur, which can be done by running `kubectl logs <pod_name> -n default`.
+
+By implementing the above steps, the Kubernetes deployment phpbb in the default namespace should function correctly.
+Input text: exit

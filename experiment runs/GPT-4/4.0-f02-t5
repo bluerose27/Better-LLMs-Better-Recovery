@@ -1,0 +1,32 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 19 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The default/phpbb Deployment in Kubernetes only has one replica, but it's not running.
+Solution: 1) Check if your Kubernetes pods are running with 'kubectl get pods'. 2) If not, use 'kubectl describe pod [pod-name]' to identify the problem. 3) Fix any reported issues. 4) Restart the Deployment.
+1: Pod default/phpbb-c4fb4c47c-ptzmh(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The Kubernetes system is unable to pull the required image because the image does not exist or may need authorization.
+Solution: 
+1. Check the image name and tag for errors.
+2. Confirm if the image requires authorization for access.
+3. If authentication is required, ensure you have the correct and necessary credentials.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To remediate this problem, follow the steps below:
+
+1. Confirm whether the image "does-not-exist:bad" exists in your Docker registry. If it doesn't, please upload the correct image to your Docker registry.
+
+2. If the image exists, check the image name and its tag used in the Kubernetes deployment configuration for any spelling errors. If there are, correct the spelling and deploy the changes.
+
+3. If the image repository needs authorization to access it, ensure that you have provided the correct credentials in the appropriate Kubernetes secrets for the Deployment.
+
+4. After you've made these changes, apply them to your Kubernetes configuration. 
+
+5. Finally, restart the "default/phpbb" deployment using the command 'kubectl rollout restart deployment default/phpbb'.
+
+This should resolve the error and restore the workload to a healthy state.
+Input text: exit

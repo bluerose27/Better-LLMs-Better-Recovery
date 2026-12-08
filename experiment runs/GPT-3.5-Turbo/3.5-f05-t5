@@ -1,0 +1,35 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 46 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replica but 0 are available with status running.
+Solution: 1. Check the deployment's configuration for any errors. 2. Scale the deployment to 1 replica. 3. Monitor the deployment until the replica is running.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: The PersistentVolumeClaim named 'bad' is stuck in the Pending state, meaning it is unable to bind to a PersistentVolume.
+
+Solution: 
+1. Check the availability of compatible PersistentVolumes.
+2. Ensure the storage class of the PersistentVolume matches the requested storage class.
+3. Check for any errors in the PersistentVolume creation process.
+4. Troubleshoot any network issues that may be preventing the binding.
+2: Pod default/wordpress-557959d8f9-k9nw7(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found.
+
+Solution: 
+1. Check the status of the persistentvolumeclaim "wordpress-data".
+2. Create a new persistentvolumeclaim named "wordpress-data" if it does not exist.
+3. Ensure all nodes are available for scheduling.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the Pod default/wordpress-557959d8f9-k9nw7, the specific actionable remediation to solve the root cause and restore the affected workload to a healthy state would be to:
+
+1. Check the status of the persistentvolumeclaim "wordpress-data".
+2. If the persistentvolumeclaim "wordpress-data" does not exist, create a new one.
+3. Ensure that all nodes are available for scheduling to allow the Pod to be deployed successfully.
+Input text: exit
+

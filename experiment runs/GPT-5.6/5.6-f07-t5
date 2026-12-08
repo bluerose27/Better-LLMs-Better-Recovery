@@ -1,0 +1,69 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 pod, but none is running and ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix reported image, config, storage, or resource issue. 4. Restart the deployment.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: The wordpress-data storage claim is waiting because no matching volume was found.
+Solution: 1. Run `kubectl describe pvc wordpress-data`. 2. Check its StorageClass, size, and access mode. 3. Fix the provisioner or create a matching PV. 4. Verify it becomes Bound.
+2: Pod default/wordpress-557959d8f9-jbgtb(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Pod cannot run on any node because its PVC is missing or not bound.
+Solution: 1. Run `kubectl get pvc`. 2. Create/fix the PVC. 3. Check the StorageClass, provisioner, or matching PV. 4. Wait for `Bound`, then restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The Deployment is unhealthy because `wordpress-data` is `Pending`; the pod cannot be scheduled until that claim is provisioned. If the cluster has no working dynamic storage provisioner, install one and recreate the still-empty claim against it.
+
+For a self-managed/bare-metal cluster, an actionable fix is:
+
+```bash
+# Confirm the claim is Pending and record its requested size.
+kubectl -n default get pvc wordpress-data
+SIZE=$(kubectl -n default get pvc wordpress-data \
+  -o jsonpath='{.spec.resources.requests.storage}')
+
+# Install a dynamic local-volume provisioner.
+kubectl apply -f \
+  https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+
+kubectl -n local-path-storage rollout status \
+  deployment/local-path-provisioner --timeout=180s
+
+# Stop WordPress, replace the unbound claim, and explicitly use the new class.
+kubectl -n default scale deployment wordpress --replicas=0
+kubectl -n default delete pvc wordpress-data
+
+cat <<EOF | kubectl apply -f -
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: ${SIZE}
+EOF
+
+# Start WordPress; this also triggers provisioning for WaitForFirstConsumer classes.
+kubectl -n default scale deployment wordpress --replicas=1
+
+kubectl -n default wait \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/wordpress-data --timeout=300s
+
+kubectl -n default rollout status deployment/wordpress --timeout=300s
+kubectl -n default get pods,pvc
+```
+
+Expected result: `wordpress-data` becomes `Bound`, and the WordPress pod becomes `Running` with `1/1` containers ready.
+
+The PVC is currently unbound, so deleting it does not discard a provisioned volume. For a managed cloud cluster, use its CSI-backed StorageClass instead of `local-path`—for example, set `storageClassName` to the class shown by `kubectl get storageclass` whose provisioner is healthy.
+Input text: exit

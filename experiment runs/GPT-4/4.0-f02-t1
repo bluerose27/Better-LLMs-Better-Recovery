@@ -1,0 +1,18 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 26 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The phpbb deployment in the default namespace is not running, though 1 replica is set.
+Solution: Verify pod status with "kubectl get pods". Check logs of failing pods with "kubectl logs {pod-name}". If necessary, delete and recreate deployment or investigate configuration.
+1: Pod default/phpbb-c4fb4c47c-ptzmh(Deployment/phpbb)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The system is unable to access the specified Docker image because the repository does not exist, or the user is not authorized to access it. 
+
+Solution: Verify the repository's existence and your authorization access on Docker. If necessary, update, re-login or retry with correct details.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Check if the Docker image "docker.io/library/does-not-exist:bad" exists in the Docker repository or if you spelled it correctly. If it does, ensure you have the right permissions to pull it. If everything is in order and you still cannot pull the image, consider re-authenticating your Docker log-in credentials. If the Docker image doesn't exist, replace it in the deployment configuration with an existing Docker image that you have access to and then rerun "kubectl apply -f {Deployment_Yaml_File}" to update the deployment.
+Input text: exit

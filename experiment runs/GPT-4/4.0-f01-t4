@@ -1,0 +1,24 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The error message means that while you requested for 1 instance of the 'wordpress' Deployment in the 'default' namespace, there are currently 0 instances running. 
+
+Solution: 1. Confirm your pod is not crashing. 
+2. If so, check the logs of the crashed pod. 
+3. Fix any issues spotted in the pod's logs. 
+4. Try to redeploy.
+1: Pod default/wordpress-7548c59558-djwzt(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The system failed to pull the requested Docker image because the repository does not exist, or it may need authorization. The authorization failed due to insufficient scope.
+
+Solution: Check the image name and repo. If correct, check for proper pull permissions or authorizations.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. Re-check the image name and repository that you're trying to pull. Make sure that the image 'does-not-exist:bad' exists on Docker registry and the name is spelled correctly.
+2. If the image and repo are correct, you likely need to sign in to your Docker registry. Make sure that you have sufficient permissions to pull the image. 
+3. Once you have made the necessary adjustments, try to redeploy your application. You can do this by updating the image in your deployment configuration and applying it, by using the command `kubectl apply -f your-deployment-file-name.yaml`.
+4. Follow up with `kubectl rollout status deployment/wordpress` to check the status of your deployment. If it is successful, the previous error should not appear. If it fails, check the exact error message and act upon it.
+Input text: exit

@@ -1,0 +1,53 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Kubernetes tried to run 1 wordpress pod, but none are actually running.
+
+Solution:  
+1. Check pod status: kubectl get pods  
+2. Describe the pod for errors: kubectl describe pod <pod-name>  
+3. Fix any issues (image, config, resources)  
+4. Redeploy the deployment
+1: Pod default/wordpress-7548c59558-px289(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't download the image "does-not-exist:bad" because it doesn't exist or you don't have access.
+
+Solution:  
+1. Check if the image name/tag is correct.  
+2. If private, add imagePullSecrets.  
+3. Make sure you have permissions to pull the image.
+2: Service default/wordpress()
+- Error: Service has not ready endpoints, pods: [Pod/wordpress-7548c59558-px289], expected 1
+Error: The Service can't route traffic because its target Pod (wordpress-7548c59558-px289) isn't ready yet.  
+Solution: 1. Run kubectl get pods to check pod status. 2. Use kubectl describe pod wordpress-7548c59558-px289 to find readiness issues. 3. Fix container errors, missing probes, or configuration. 4. Wait until pod status is READY.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The WordPress Deployment is failing because the Pod is trying to pull a non-existent image: **does-not-exist:bad**. This leads to an ErrImagePull, so no Pod is running and the Service has no ready endpoints.
+
+**Actionable Remediation:**  
+**Update the WordPress Deployment to use a valid image.**
+
+**Step-by-step:**
+1. Edit the WordPress Deployment:
+   ```sh
+   kubectl edit deployment wordpress
+   ```
+2. Locate the `image:` field in the container spec. **Replace `does-not-exist:bad` with a valid WordPress image, for example:**
+   ```
+   image: wordpress:latest
+   ```
+3. Save and exit the editor.
+
+4. Watch the rollout and pod status:
+   ```sh
+   kubectl rollout status deployment wordpress
+   kubectl get pods
+   ```
+5. Confirm the pod(s) move to the **Running** and **Ready** state.
+
+**This will resolve the image pull issue, allow the pod to start, and restore service.**
+Input text: exit

@@ -1,0 +1,38 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 37 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check the deployment's YAML file for any errors.
+2. Restart the deployment using kubectl rollout restart deployment phpbb.
+3. Monitor the status of the deployment using kubectl get pods to ensure it is running.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PersistentVolumeClaim phpbb-data is in Pending state.
+Solution: 
+1. Check if the PersistentVolume (PV) exists and is available.
+2. Ensure the PV and PVC have matching access modes.
+3. Verify that the StorageClass supports the PV.
+4. Check for any resource constraints preventing the provisioning of the PVC.
+2: Pod default/phpbb-665bb5ffdc-f522m(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check if there are any available nodes in the cluster.
+2. Ensure that the PersistentVolumeClaims are correctly bound to a PersistentVolume.
+3. Resolve any issues related to PVC binding to PV.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Actionable Remediation:
+
+1. Check if there are any available nodes in the cluster. Use the command "kubectl get nodes" to verify the status of nodes in the cluster.
+2. Ensure that the PersistentVolumeClaims (PVC) are correctly bound to a PersistentVolume (PV). Use the command "kubectl get pv" to check the status of PVs and "kubectl get pvc" to verify the status of PVCs.
+3. Resolve any issues related to PVC binding to PV by reassigning or recreating the PVC if necessary.
+4. Once the PVC is successfully bound to a PV, the pod should be able to access the storage and run on an available node. Monitor the deployment using "kubectl get pods" to ensure it is in a running state. if needed, restart the deployment using "kubectl rollout restart deployment phpbb".
+
+By following these steps, you should be able to address the issue of unbound PersistentVolumeClaims and restore the affected workload to a healthy state.
+Input text: exit

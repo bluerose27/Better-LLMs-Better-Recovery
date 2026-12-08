@@ -1,0 +1,42 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: 1 pod is expected to run for Deployment 'phpbb', but none are currently running.
+
+Solution: 
+1. Run kubectl describe deployment phpbb -n default to check details.
+2. Check for errors or crash loops in pods.
+3. Fix configuration/image issues.
+4. Redeploy if needed.
+1: Pod default/phpbb-c4fb4c47c-8llc4(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't find or access the Docker image "does-not-exist:bad". This could be because the image name is wrong or you need permission.  
+Solution: 1. Check for typos in the image name. 2. Confirm the image exists in Docker Hub. 3. Add imagePullSecrets if it's private.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Actionable Remediation:**
+
+Edit the Deployment named `phpbb` in the `default` namespace and update the image to a valid, existing image (e.g., the official phpBB image). For example, change the image from `does-not-exist:bad` to `phpbb:latest`.
+
+**Step-by-step:**
+
+1. Run:
+   ```sh
+   kubectl -n default edit deployment phpbb
+   ```
+2. Find the line:
+   ```yaml
+   image: does-not-exist:bad
+   ```
+   and change it to:
+   ```yaml
+   image: phpbb:latest
+   ```
+3. Save and exit the editor.
+
+The Deployment will roll out a new Pod with the correct image, restoring the workload to a healthy state.  
+*(Optionally, ensure you use a phpBB image tag that exists in [Docker Hub: https://hub.docker.com/_/phpbb](https://hub.docker.com/_/phpbb))*
+Input text: exit

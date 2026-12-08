@@ -1,0 +1,32 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Kubernetes deployment for "wordpress" in the "default" namespace is not running as expected. There should be 1 replica available but currently there are none.
+
+Solution: 1. Verify the pod's status using `kubectl get pods`. 2. If it's not running, describe the pod for errors with `kubectl describe pod "podname"`. 3. Check the logs of the pod with `kubectl logs "podname"`. 4. Fix the identified issue and redeploy.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: The storage space claim (PersistentVolumeClaim) for "wordpress-data" is awaiting confirmation.
+Solution: 1. Check current storage resources with 'kubectl get pv'. 2. If no available storage, create a PersistentVolume or dynamically provision storage. 3. Ensure access modes and storage request size match.
+2: Pod default/wordpress-557959d8f9-8r8sz(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: This error indicates that none out of 3 nodes are available as the pod has unbound immediate PersistentVolumeClaims, meaning that it is unable to connect to the necessary storage resources.
+
+Solution: Check whether PersistentVolume(Claims) exist and are correctly configured. If not, create or reconfigure them.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. First, check the status of your pod and see why it's not running. Use the command `kubectl get pods`. This will give you the status of your pods. If the pod is not running, go to step 2.
+
+2. Find out more information about why the pod is not running by describing the pod. Use the command `kubectl describe pod "podname"`. This command will give you an output of several details including Events which might tell you exactly why the pod is not running or failing.
+
+3. Check the logs of the pod to possibly get more information on what could be wrong. Use the command `kubectl logs "podname"` to do this.
+
+4. Depending on the error found in steps 2 and 3, correct the error and redeploy the application. For example, if the error is related to an environment variable not being set correctly, correct this in your deployment configuration and apply with `kubectl apply -f deployment.yaml`.
+
+5. For the Persistent Volume Claim error, check existing PersistentVolumes using `kubectl get pv`. If PersistentVolume with sufficient storage capacity and same access modes as the PersistentVolumeClaim does not exist, create a new one or use dynamic storage provisioning.
+
+6. For the error related to the immediate PersistentVolumeClaims not found, ensure your PersistentVolumeClaims are correctly configured and bound to the correct PersistentVolume. You can check this using `kubectl describe pvc "pvc-name"` and `kubectl describe pv "pv-name"`. If the bindings or configuration are incorrect, you will need to correct them and then try to redeploy your application.
+Input text: exit

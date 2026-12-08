@@ -1,0 +1,75 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 38 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: You want 1 WordPress pod running, but none are active or healthy.
+
+Solution: 1. Check pod status: kubectl get pods. 2. View pod logs: kubectl logs POD_NAME. 3. Fix any image, config, or resource issues. 4. Wait for pod to restart or manually restart deployment.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: Your PersistentVolumeClaim (PVC) called "bad" is stuck in "Pending" state, meaning it can't find a matching PersistentVolume (PV) to bind.
+
+Solution: Check if a PV exists that matches the PVC’s size, access mode, and storage class. Create or update a PV if not.
+2: Pod default/wordpress-557959d8f9-fcpw5(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: Kubernetes can't schedule your pod because "wordpress-data" PersistentVolumeClaim is missing.
+
+Solution: 1) Check your YAML for a PersistentVolumeClaim named "wordpress-data". 2) Create it if missing: kubectl apply -f <pvc-file>. 3) Reapply your deployment.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The WordPress deployment cannot schedule a pod because the PersistentVolumeClaim (PVC) named **"wordpress-data"** is missing. Additionally, there is a PVC named "bad" stuck in pending, but the immediate workload block is the missing "wordpress-data" PVC.
+
+**Actionable Remediation Steps:**
+
+1. **Create the Required PersistentVolumeClaim ("wordpress-data"):**
+
+   If you do not already have a manifest for "wordpress-data", you can create one. Here is an example YAML you can use (adjust size, accessMode, and storageClassName as appropriate for your cluster):
+
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: wordpress-data
+     namespace: default
+   spec:
+     accessModes:
+       - ReadWriteOnce
+     resources:
+       requests:
+         storage: 10Gi
+     # storageClassName: standard   # Uncomment or change as needed for your environment
+   ```
+
+   Save as **wordpress-data-pvc.yaml** and apply:
+
+   ```sh
+   kubectl apply -f wordpress-data-pvc.yaml
+   ```
+
+2. **Verify the PVC is Bound:**
+
+   Wait a few moments, then check PVC status:
+
+   ```sh
+   kubectl get pvc wordpress-data -n default
+   ```
+
+   Status should change from `Pending` to `Bound`. If it stays pending, ensure a matching PersistentVolume or storage class is available.
+
+3. **Restart the WordPress Deployment:**
+
+   Once the PVC is bound, your pod should schedule automatically. If not, you can trigger a restart:
+
+   ```sh
+   kubectl rollout restart deployment/wordpress -n default
+   ```
+
+---
+
+**Summary:**  
+The core issue is the missing "wordpress-data" PVC. Creating and binding this PVC will allow the WordPress pod to start and restore the deployment to a healthy state.
+Input text: exit

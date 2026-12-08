@@ -1,0 +1,62 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: You want 1 WordPress pod running, but none are actually running or available.
+
+Solution: 1) Run kubectl describe deployment wordpress to check for issues. 2) Check pod logs for errors. 3) Fix errors (image, env vars). 4) Wait for pod to become running.
+1: Pod default/wordpress-7548c59558-px289(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't find or access the Docker image "does-not-exist:bad" due to a wrong name, missing image, or access permissions.
+
+Solution: 
+1. Check image name for typos.
+2. Verify the image exists in Docker Hub.
+3. If private, provide image pull secrets.
+2: Service default/wordpress()
+- Error: Service has not ready endpoints, pods: [Pod/wordpress-7548c59558-px289], expected 1
+Error: The wordpress service can't route traffic because its pod isn't ready, even though 1 pod is expected and present.
+
+Solution: 1. Check pod status: kubectl get pods. 2. Inspect readiness probe in pod: kubectl describe pod wordpress-7548c59558-px289. 3. Fix any configuration issues. 4. Wait for pod to become Ready.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The Pod for the Deployment `wordpress` is failing to start because it refers to a non-existent or inaccessible container image: `does-not-exist:bad`. Kubernetes cannot pull or start this image, causing the Pod to remain in a CrashLoopBackOff state. This in turn makes the Service have no ready endpoints.
+
+**Actionable Remediation:**  
+Update the Deployment's container image to a valid and accessible WordPress image. For example, `wordpress:latest`.
+
+**Steps (CLI):**
+1. **Edit the deployment:**  
+   ```
+   kubectl edit deployment wordpress
+   ```
+2. **Find the following section and update it:**
+   ```yaml
+   spec:
+     containers:
+     - name: wordpress
+       image: does-not-exist:bad         # <-- Change this line
+       # ...rest of spec...
+   ```
+   Change to:
+   ```yaml
+   spec:
+     containers:
+     - name: wordpress
+       image: wordpress:latest
+   ```
+3. **Save and exit the editor.**  
+   Kubernetes will automatically attempt to pull and launch the new image.
+
+4. **Monitor rollout and pod status:**  
+   ```
+   kubectl rollout status deployment wordpress
+   kubectl get pods
+   ```
+
+**Result:**  
+A valid WordPress pod will be scheduled, started, and become Ready. The Service will receive ready endpoints and traffic will route correctly.
+Input text: exit

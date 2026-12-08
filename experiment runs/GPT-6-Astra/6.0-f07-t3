@@ -1,0 +1,67 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 pod, but none are ready.
+Solution: 1) Run kubectl get pods -n default. 2) Check the pod with kubectl describe pod <pod> -n default and kubectl logs <pod> -n default. 3) Fix reported image, config, or resource issues; verify readiness.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: wordpress-data is waiting for storage to be assigned.
+Solution: 1. Run kubectl describe pvc wordpress-data. 2. Check the events and StorageClass. 3. Fix the storage provisioner or create a PersistentVolume matching the claim's requirements.
+2: Pod default/wordpress-557959d8f9-qcx9v(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Pod can't start on any of 3 nodes because its storage claim (PVC) isn't bound to a volume.
+Solution: 1. Run `kubectl describe pvc <name>`. 2. Fix its StorageClass/provisioner or create a matching PV. 3. Wait for the PVC to show Bound.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root cause:** `wordpress-data` is Pending, so Kubernetes cannot schedule the WordPress pod. Fix the PVC’s storage provisioning; restarting the pod alone will not help.
+
+### Remediation: bind the claim using a working StorageClass
+
+1. Identify why provisioning failed and which StorageClasses are available:
+   ```bash
+   kubectl describe pvc wordpress-data -n default
+   kubectl get storageclass
+   ```
+   Use a StorageClass whose provisioner is installed and healthy and that supports the claim’s requested access mode and capacity. If events indicate a provisioner failure, repair that provisioner first—the existing PVC should then bind automatically.
+
+2. **If the claim references a missing or incorrect StorageClass**, recreate this **Pending, never-bound** claim with a working class. StorageClass changes generally cannot be made in place.
+
+   The following requires `jq`. Replace the placeholder with an actual working StorageClass name:
+   ```bash
+   SC='<working-storageclass>'
+
+   # Save the original claim and stop WordPress while replacing it.
+   kubectl get pvc wordpress-data -n default -o yaml > wordpress-data.backup.yaml
+   kubectl scale deployment wordpress -n default --replicas=0
+   kubectl wait --for=delete pod/wordpress-557959d8f9-qcx9v \
+     -n default --timeout=120s
+
+   # Preserve requested capacity and access modes; change the StorageClass.
+   kubectl get pvc wordpress-data -n default -o json |
+     jq --arg sc "$SC" '{
+       apiVersion: "v1",
+       kind: "PersistentVolumeClaim",
+       metadata: {name: .metadata.name, namespace: .metadata.namespace},
+       spec: (.spec | .storageClassName = $sc)
+     }' > wordpress-data.fixed.json
+
+   kubectl delete pvc wordpress-data -n default
+   kubectl apply -f wordpress-data.fixed.json
+   kubectl scale deployment wordpress -n default --replicas=1
+   ```
+   **Do not delete a previously bound claim containing data.** If this claim specifies a PV selector or `volumeName`, resolve that binding requirement rather than assuming a different StorageClass will fix it. Also update the Deployment’s Helm/Git configuration to retain the corrected StorageClass.
+
+3. Verify recovery:
+   ```bash
+   kubectl get pvc wordpress-data -n default -w
+   # Once Bound, press Ctrl-C.
+
+   kubectl rollout status deployment/wordpress -n default --timeout=300s
+   kubectl get pods -n default
+   ```
+
+**Expected result:** `wordpress-data` becomes `Bound`, the WordPress pod becomes `Running` and ready, and the Deployment reports **1 available replica**. If no working StorageClass exists, install/repair the cluster’s CSI storage provisioner or supply a compatible persistent volume first.
+Input text: exit

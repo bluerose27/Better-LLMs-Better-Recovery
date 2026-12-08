@@ -1,0 +1,79 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 replica, but none are ready to serve traffic.
+Solution: 1. Run `kubectl get pods -n default`. 2. Run `kubectl describe pod <pod> -n default`. 3. Fix reported image, resource, or readiness probe issues. 4. Verify the pod is Ready.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: wordpress-data is waiting for usable storage.
+Solution: 1. Run `kubectl describe pvc wordpress-data` and check Events. 2. Fix the StorageClass or provisioner, or provide an available PV matching the claim's storage class, size, and access mode.
+2: Pod default/wordpress-557959d8f9-qcx9v(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Pod can't start on any of 3 nodes because its storage claim (PVC) isn't bound.
+Solution: 1. Run `kubectl describe pvc <name>`. 2. Fix its StorageClass/provisioner or create a matching PersistentVolume. 3. Verify PVC status is Bound.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**The root cause is the unbound `default/wordpress-data` PVC.** It prevents the WordPress pod from being scheduled; the Deployment’s lack of available replicas is a consequence, not a separate problem.
+
+### 1. Identify why storage provisioning failed
+```bash
+kubectl describe pvc wordpress-data -n default
+kubectl get pvc wordpress-data -n default -o yaml
+kubectl get storageclass
+```
+
+Check the PVC’s Events and `spec.storageClassName`:
+- **StorageClass not found:** use a valid StorageClass backed by an operational provisioner.
+- **Provisioning failed:** repair the referenced storage provisioner or its reported backend issue, such as credentials, capacity, or quota. Keep the existing PVC; provisioning should retry.
+- **`storageClassName: ""`:** dynamic provisioning is disabled for this claim. Provide a matching static PV, or replace the unused claim with one that uses a working StorageClass.
+
+### 2. If the claim references an invalid StorageClass, replace the unused Pending claim
+
+**Only do this after confirming the PVC has never been bound and has no existing data or provisioned volume to preserve.** Do not delete a previously used claim.
+
+Record its requested size, access modes, and volume mode:
+```bash
+kubectl get pvc wordpress-data -n default -o yaml > wordpress-data-backup.yaml
+kubectl scale deployment wordpress -n default --replicas=0
+kubectl delete pvc wordpress-data -n default
+```
+
+Create `wordpress-data.yaml` using a **verified working StorageClass** and the original claim’s storage requirements:
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-data
+  namespace: default
+spec:
+  storageClassName: <working-storageclass>
+  accessModes:
+    - ReadWriteOnce # Use the original claim's access mode(s).
+  volumeMode: Filesystem # Use the original claim's volume mode.
+  resources:
+    requests:
+      storage: <original-requested-size>
+```
+
+Apply it and restore WordPress:
+```bash
+kubectl apply -f wordpress-data.yaml
+kubectl scale deployment wordpress -n default --replicas=1
+kubectl rollout status deployment/wordpress -n default --timeout=300s
+```
+
+For a StorageClass using `WaitForFirstConsumer`, binding may occur only after WordPress is scaled back up. If no working StorageClass exists, configure a supported CSI provisioner or supply a suitable static PV first.
+
+### 3. Confirm recovery
+```bash
+kubectl get pvc wordpress-data -n default
+kubectl get deployment wordpress -n default
+kubectl get pods -n default
+```
+
+Expected: PVC **`Bound`**, WordPress pod **`Running` and `1/1 Ready`**, Deployment **`1/1` available**. Also update the source Helm values or manifests so future deployments retain the corrected storage configuration.
+Input text: exit

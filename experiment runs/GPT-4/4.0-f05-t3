@@ -1,0 +1,38 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Kubernetes deployment for "wordpress" in the default namespace has 1 replica, but none of them are currently running.
+Solution: 1. Check the status with 'kubectl get pods'. 2. Check logs of not-running pods with 'kubectl logs {pod-name}'. 3. Based on error in logs, fix the issue. 4. Try restarting pod with 'kubectl delete pod {pod-name}'.
+1: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: The PersistentVolumeClaim (PVC) named 'bad' is currently in a Pending state in Kubernetes. This means it is waiting for manual or automatic provisioning.
+
+Solution: Check the storage class for automatic provisioning. If that's not the case, manually provision the required volume.
+2: Pod default/wordpress-557959d8f9-s4t9l(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: No nodes are available in your Kubernetes cluster, and the system cannot find the persistent volume claim "wordpress-data".
+
+Solution: Check your Kubernetes cluster and make sure the nodes are up and running. Then, create or verify the existence of the persistent volume claim "wordpress-data".
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+1. For WordPress deployment issue:
+- Run 'kubectl get pods' to check the status of the pods.
+- If the pods are not running, use 'kubectl logs {pod-name}' to check the logs and locate potential issues.
+- After addressing the issues indicated in the logs, you may need to restart the pods using 'kubectl delete pod {pod-name}'.
+
+2. For the PersistentVolumeClaim issue 'bad':
+- Check if the PVC 'bad' is bound to any storage resource, by checking the status of claim using 'kubectl get pvc bad'.
+- If not bound, ensure the requested storage resource is available in the cluster.
+- If the claim isn't set up for dynamic provisioning, manually provision the volume according to your cluster's storage setup.
+
+3. For the 'wordpress-557959d8f9-s4t9l' pod issue:
+- Ensure your Kubernetes nodes are available and running with 'kubectl get nodes'.
+- Check the existence and status of the persistent volume claim 'wordpress-data'. Create it if it's not available.
+- If the claim exists but is not bound to any volume, you need to manually provision the volume or configure automatic provisioning if possible.
+- Retry the 'wordpress-557959d8f9-s4t9l' pod's deployment once the above issues are fixed. 
+
+In all the steps, ensure necessary permissions are granted for performing these actions. You may as well need to verify your cluster's configurations and network connections.
+Input text: exit

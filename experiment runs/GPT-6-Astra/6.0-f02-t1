@@ -1,0 +1,45 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb needs 1 pod, but none are available.
+Solution: 1. Run `kubectl get pods -n default`. 2. Check `kubectl describe pod <pod> -n default` and `kubectl logs <pod> -n default`. 3. Fix reported image, configuration, resource, or readiness probe issues.
+1: Pod default/phpbb-c4fb4c47c-bphbj(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't download the image: it doesn't exist or needs authorization.
+Solution: 1. Check the image name and tag in your Deployment. 2. Replace with a valid image. 3. For a private image, configure imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the Deployment’s invalid image, `does-not-exist:bad`. The pod cannot start, leaving `phpbb` with zero available replicas. Restarting the pod will not fix this.
+
+**If the previous Deployment revision was healthy, roll back the bad image change:**
+
+```bash
+kubectl rollout history deployment/phpbb -n default
+kubectl rollout undo deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=180s
+```
+
+If the last healthy revision is not the immediately previous one, use `--to-revision=<healthy-revision>` with `rollout undo`.
+
+**If no healthy revision exists, replace the image explicitly:**
+
+Find the container name:
+```bash
+kubectl get deployment phpbb -n default \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{" = "}{.image}{"\n"}{end}'
+```
+
+Set it to your verified, pullable phpBB application image:
+```bash
+kubectl set image deployment/phpbb -n default \
+  <container-name>=<valid-registry/repository:tag>
+
+kubectl rollout status deployment/phpbb -n default --timeout=180s
+kubectl get deployment phpbb -n default
+```
+
+Success means `READY 1/1` and `AVAILABLE 1`. Update the Helm values or deployment manifest that supplied `does-not-exist:bad` so the next deployment does not reintroduce it.
+Input text: exit

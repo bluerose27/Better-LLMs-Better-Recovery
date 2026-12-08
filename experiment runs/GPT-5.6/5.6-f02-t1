@@ -1,0 +1,49 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpBB expects 1 running pod, but none is ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, resources, or health checks. 4. Restart the deployment.
+1: Pod default/phpbb-c4fb4c47c-vlqfm(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull "does-not-exist:bad" because it is missing or access is denied.
+Solution: 1. Verify the image name and tag. 2. Fix the manifest. 3. If private, add registry credentials. 4. Reapply the manifest.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image reference `does-not-exist:bad`. Roll back to the last working Deployment revision:
+
+```bash
+kubectl -n default rollout history deployment/phpbb
+kubectl -n default rollout undo deployment/phpbb
+kubectl -n default rollout status deployment/phpbb --timeout=5m
+kubectl -n default get pods -l app=phpbb
+```
+
+After the rollback, capture the restored image:
+
+```bash
+kubectl -n default get deployment/phpbb \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{" = "}{.image}{"\n"}{end}'
+```
+
+Update the source manifest/Helm values/GitOps configuration to use that valid image instead of:
+
+```yaml
+image: does-not-exist:bad
+```
+
+Then reapply or synchronize it so automation does not restore the broken image.
+
+If no previous revision exists, set the container to your known valid phpBB image explicitly:
+
+```bash
+kubectl -n default set image deployment/phpbb \
+  <container-name>=<registry>/<phpbb-image>:<valid-tag>
+
+kubectl -n default rollout status deployment/phpbb --timeout=5m
+```
+
+For a private registry, also attach the appropriate `imagePullSecret`; however, for the image shown, the repository itself is invalid and must be replaced.
+Input text: exit

@@ -1,0 +1,37 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb needs 1 replica, but none is running and ready.
+Solution: 1. Run `kubectl get pods -n default`. 2. Check the pod with `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix reported issues, then verify readiness.
+1: Pod default/phpbb-c4fb4c47c-bphbj(Deployment/phpbb)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull the image: the repository/tag is wrong or access is denied.
+Solution: 1. Verify the image name and tag. 2. Update the Deployment with a valid image. 3. If private, configure imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `docker.io/library/does-not-exist:bad`. The pod cannot start, leaving the Deployment with no ready replicas.
+
+**If the previous Deployment revision used a working image, roll back:**
+```bash
+kubectl rollout undo deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get deployment phpbb -n default
+```
+
+If no working previous revision exists, identify the container and replace its image with the approved, available phpBB image compatible with this deployment:
+```bash
+kubectl get deployment phpbb -n default \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{" -> "}{.image}{"\n"}{end}'
+
+kubectl set image deployment/phpbb -n default \
+  <container-name>=<correct-registry/phpbb-image:tag>
+
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+```
+Replace the placeholders with your actual container name and verified image reference. Configure `imagePullSecrets` only if that image requires authentication; credentials alone will not fix a nonexistent image.
+
+Also correct the image in the source Deployment manifest or Helm values so the bad reference is not reapplied. Recovery is confirmed when `kubectl get deployment phpbb -n default` shows **READY `1/1`** and **AVAILABLE `1`**.
+Input text: exit

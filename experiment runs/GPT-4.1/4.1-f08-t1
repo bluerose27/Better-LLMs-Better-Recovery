@@ -1,0 +1,77 @@
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Your phpbb deployment wants 1 pod running, but none are currently running and available.
+
+Solution: Check pod status with kubectl get pods, inspect errors with kubectl describe pod, check events and logs, fix detected issues, then redeploy.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: The PersistentVolumeClaim (phpbb-data) can't get storage because no suitable PersistentVolume is available.
+
+Solution: 1. Check your StorageClass and PVC specs. 2. Create a PersistentVolume that matches the claim. 3. Ensure your cluster has available storage resources. 4. Reapply PVC if needed.
+2: Pod default/phpbb-665bb5ffdc-wwk4j(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: No nodes can run the pod because its required PersistentVolumeClaim (PVC) is missing or not bound to storage.
+
+Solution: 1. Check the pod's PVC name. 2. Run kubectl get pvc to see its status. 3. If missing, create the PVC. 4. If pending, create a suitable PersistentVolume or StorageClass. 5. Retry pod creation.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The issue starts with the PersistentVolumeClaim (PVC) `phpbb-data` being in a **Pending** state because there is no PersistentVolume (PV) available to satisfy the claim. As a result, the phpBB pod cannot start since it requires the PVC to be bound. Therefore, the deployment cannot provide any running pods.
+
+**Specific Actionable Remediation:**  
+
+1. **Check Your PVC and StorageClass:**
+   ```bash
+   kubectl get pvc phpbb-data
+   kubectl get storageclass
+   ```
+
+2. **If No Default or Suitable StorageClass Exists:**  
+   - **Option A: (Dynamic provisioning is supported):**  
+     - Ensure your cluster has a default StorageClass and that your PVC is using it, or specify a suitable existing StorageClass in your pvc.yaml.
+   - **Option B: (No dynamic provisioning or special requirements):**  
+     - **Manually provision a PersistentVolume that matches the claim.**
+       - Check the `StorageClassName`, `accessModes`, and `resources.requests.storage` of your PVC:
+         ```bash
+         kubectl get pvc phpbb-data -o yaml
+         ```
+       - Create a PersistentVolume yaml (`pv-phpbb.yaml`) that matches these specs. For example:
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-phpbb
+spec:
+  capacity:
+    storage: 10Gi        # Match this with your PVC's size
+  accessModes:
+    - ReadWriteOnce      # Match your PVC's access mode
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""   # Use "" for no StorageClass or match PVC's class
+  hostPath:
+    path: /mnt/data/phpbb    # For demo/testing; use NFS, EBS, etc. in prod
+```
+       - Apply the PersistentVolume:
+         ```bash
+         kubectl apply -f pv-phpbb.yaml
+         ```
+
+3. **Check PVC is Bound:**  
+   ```bash
+   kubectl get pvc phpbb-data
+   ```
+   Ensure its `STATUS` changes from `Pending` to `Bound`.
+
+4. **Redeploy/Rollout phpBB Deployment:**  
+   ```bash
+   kubectl rollout restart deployment phpbb
+   ```
+
+---
+
+**Summary of action:**  
+*Provision a PersistentVolume matching the specs of the `phpbb-data` PVC, so it can bind. Once the PVC status is `Bound`, your phpBB pod can start, and your deployment will recover.*
+Input text: exit

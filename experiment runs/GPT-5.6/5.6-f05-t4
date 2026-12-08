@@ -1,0 +1,59 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 20 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 running pod, but none are available.
+Solution: 1) Run `kubectl get pods`. 2) Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3) Fix reported image, config, storage, or resource errors. 4) Run `kubectl rollout restart deployment/wordpress`.
+1: Pod default/wordpress-557959d8f9-ck79n(Deployment/wordpress)
+- Error: 0/3 nodes are available: persistentvolumeclaim "wordpress-data" not found. not found
+Error: The pod cannot start because the required PVC "wordpress-data" does not exist.
+Solution: 1. Run `kubectl get pvc`. 2. Create/apply the PVC in the pod's namespace. 3. Wait until its status is Bound. 4. Restart the pod.
+2: Storage/PersistentVolumeClaim default/bad()
+- Error: PersistentVolumeClaim bad is in Pending state
+Error: PVC "bad" is Pending because no matching storage is available.
+Solution: 1. Run `kubectl describe pvc bad`. 2. Check events, StorageClass, size, and access mode. 3. Fix the provisioner or create a matching PV. 4. Reapply the PVC.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is that the Deployment references a nonexistent PVC named `wordpress-data`. Create that claim using a working/default StorageClass, wait for it to bind, then restart WordPress.
+
+```bash
+# Confirm a default, dynamically provisioned StorageClass exists
+kubectl get storageclass
+
+# Create the PVC expected by the Deployment.
+# Omitting storageClassName uses the cluster's default StorageClass.
+cat <<'EOF' | kubectl apply -f -
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+EOF
+
+# Ensure storage provisioning succeeds before restarting
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/wordpress-data --timeout=180s
+
+kubectl rollout restart deployment/wordpress -n default
+kubectl rollout status deployment/wordpress -n default --timeout=300s
+kubectl get pods,pvc -n default
+```
+
+If there is no default StorageClass, set `spec.storageClassName` in the PVC to a functional class shown by `kubectl get storageclass`. The unrelated Pending PVC `bad` can be removed if unused:
+
+```bash
+kubectl delete pvc bad -n default
+```
+
+Do not delete `wordpress-data` after WordPress begins writing to it, because it contains the workload’s persistent data.
+Input text: exit

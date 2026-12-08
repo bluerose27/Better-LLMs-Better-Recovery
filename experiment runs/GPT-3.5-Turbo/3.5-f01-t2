@@ -1,0 +1,35 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 32 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The deployment for Wordpress is supposed to have 1 running replica, but currently all replicas are unavailable.
+
+Solution: 
+1. Check the logs of the deployment to diagnose the issue.
+2. Ensure there are enough resources available in the cluster for the deployment.
+3. Troubleshoot any networking or configuration issues that may be preventing the pods from running.
+1: Pod default/wordpress-7548c59558-8ngjn(Deployment/wordpress)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Failed to pull and unpack image "docker.io/library/does-not-exist:bad": authorization failed.
+
+Solution: 
+1. Check if the repository exists and if you have the correct credentials.
+2. Ensure proper access rights or get necessary authorization.
+3. Retry pulling the image after resolving the authorization issue.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation to solve the root cause and restore the affected workload to a healthy state:
+
+For the first error regarding the deployment not having any running replicas:
+1. Check the logs of the deployment to diagnose the issue: Use the kubectl logs command to view the logs of the pods in the deployment and identify any errors or issues that may be preventing the pods from running.
+2. Ensure there are enough resources available in the cluster for the deployment: Check the resource limits and requests set for the pods in the deployment, and adjust them if necessary to ensure there are enough resources available for the pods to run.
+3. Troubleshoot any networking or configuration issues: Verify the network configuration of the cluster and the pods, ensure that necessary ports are open, and check for any misconfigurations that may be causing the pods to not run properly.
+
+For the second error regarding authorization failure when trying to pull the image:
+1. Check if the repository exists and if you have the correct credentials: Verify the image repository exists and that the image name and tag are correct. Ensure that you have the necessary credentials (username and password or access token) to authenticate and pull the image.
+2. Ensure proper access rights or get necessary authorization: Make sure that the user or service account has the proper permissions to access the image repository. If not, request the necessary authorization from the repository owner.
+3. Retry pulling the image after resolving the authorization issue: Once you have corrected the credentials or access rights, attempt to pull the image again using the docker pull command or by updating the deployment configuration with the correct image reference.
+Input text: exit

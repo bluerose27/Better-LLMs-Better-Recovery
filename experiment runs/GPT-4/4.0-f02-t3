@@ -1,0 +1,34 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 20 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The Deployment "phpbb" in the default namespace is not running any available replicas although it is expected to run 1.
+
+Solution: 
+
+1. Check the pod status using 'kubectl get pods'.
+2. Inspect pod logs using 'kubectl logs {pod name}'.
+3. If there are issues with the pod, debug or recreate it.
+1: Pod default/phpbb-c4fb4c47c-ptzmh(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: The system is unable to pull a nonexistent image from the Docker repository due to lack of access or proper authorization.
+Solution: 1) Verify the image name and tag correctness. 2) Check your Docker repository permissions. 3) If needed, provide the appropriate authorization.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To address this issue, you should:
+
+1. Verify the correctness of the Docker image name and tag. Look in your deployment configuration to ensure that the image "does-not-exist:bad" is spelled correctly and exists in your Docker repository.
+
+2. If the image name and tag are correct, the issue might be related to access to the Docker repository. It's possible that your Kubernetes cluster doesn't have the right permissions to pull the image. Ensure that your Docker repository (docker.io/library) permissions allow your Kubernetes cluster to pull images.
+
+3. If the permissions are correctly set and the repository exists, the problem may be related to lack of appropriate authorization. Ensure that your Kubernetes cluster has the correct authentication details to pull images from the Docker repository. If required, add these details to a Kubernetes secret and link it to the deployment.
+
+4. Update the deployment to trigger a new rollout using the command 'kubectl rollout restart deployment/phpbb'.
+
+5. Monitor the status of your pods and deployment to ensure that your changes have fixed the problem. This can be done using the command 'kubectl get pods' and 'kubectl get deployments'. 
+
+Please, note that all the above steps should be carried out in the namespace where the deployment is running.
+Input text: exit

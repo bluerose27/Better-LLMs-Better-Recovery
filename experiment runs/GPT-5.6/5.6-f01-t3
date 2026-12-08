@@ -1,0 +1,34 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 20 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress should have 1 running pod, but none are available.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix the reported image, config, storage, or resource issue. 4. Restart the deployment.
+1: Pod default/wordpress-7548c59558-l8z9s(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull the image because it does not exist or access is denied.
+Solution: 1. Verify the image name and tag. 2. Push the image or use a valid one. 3. For a private registry, create an imagePullSecret and add it to the Pod. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The deployment references the invalid image `does-not-exist:bad`. Replace it with a valid WordPress image and wait for the rollout:
+
+```bash
+kubectl -n default set image deployment/wordpress \
+  '*=wordpress:latest'
+
+kubectl -n default rollout status deployment/wordpress --timeout=5m
+kubectl -n default get pods -l app=wordpress
+```
+
+Confirm the new pod is running and ready:
+
+```bash
+kubectl -n default get deployment wordpress
+kubectl -n default logs deployment/wordpress --tail=100
+```
+
+For production, replace `wordpress:latest` with an approved pinned WordPress version. If the intended image is private instead, correct its repository/tag and configure an `imagePullSecret` before restarting the rollout.
+Input text: exit

@@ -1,0 +1,41 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+Solution: 1. Check for any issues with the pods by running 'kubectl get pods' command. 2. Inspect logs of the pods to identify any errors. 3. Scale up the replicas with 'kubectl scale deployment wordpress --replicas=1'.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: PersistentVolumeClaim wordpress-data is in Pending state.
+Solution: 
+1. Check if there are any available PersistentVolumes that match the PVC's storage class.
+2. If not, create a new PersistentVolume with the desired storage class.
+3. Bind the PVC to the newly created PersistentVolume.
+2: Pod default/wordpress-557959d8f9-56hzc(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+
+Solution: 
+1. Check the PersistentVolumeClaims status using kubectl get pvc
+2. Ensure there are enough suitable PersistentVolumes available
+3. Assign the PersistentVolume to the PersistentVolumeClaim using kubectl patch pv <pv-name> -p '{"spec":{"claimRef":{"name":"<pvc-name>"}}}'
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To resolve the issue with the Pod "default/wordpress-557959d8f9-56hzc" where 0/3 nodes are available due to unbound immediate PersistentVolumeClaims, you can follow these specific actionable steps:
+
+1. Check the PersistentVolumeClaims status using the command:
+```
+kubectl get pvc
+```
+
+2. Verify if there are enough suitable PersistentVolumes available for the Pod.
+
+3. Assign the PersistentVolume to the PersistentVolumeClaim by running the following command, replacing <pv-name> with the name of the PersistentVolume and <pvc-name> with the name of the PersistentVolumeClaim:
+```
+kubectl patch pv <pv-name> -p '{"spec":{"claimRef":{"name":"<pvc-name>"}}}'
+```
+
+By completing these steps, you should be able to bind the PersistentVolume to the PersistentVolumeClaim and resolve the issue of unbound immediate PersistentVolumeClaims, restoring the affected workload to a healthy state.
+Input text: exit

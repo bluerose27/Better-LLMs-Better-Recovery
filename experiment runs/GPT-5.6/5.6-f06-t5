@@ -1,0 +1,73 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpBB expects 1 pod, but none is running or ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, probes, or resources. 4. Run `kubectl rollout restart deployment/phpbb`.
+1: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: phpbb-data-bad is waiting because no suitable storage volume was found.
+Solution: 1. Describe the PVC. 2. Verify its StorageClass, size, and access mode. 3. Start/fix the storage provisioner or create a matching PV. 4. Confirm the PVC becomes Bound.
+2: Pod default/phpbb-665bb5ffdc-jrsfs(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: No node can run the pod because PVC "phpbb-data" does not exist.
+Solution: 1. Check the pod’s namespace. 2. Create/restore PVC "phpbb-data" there. 3. Ensure it binds to a PV/StorageClass. 4. Restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is a PVC name mismatch: the Deployment mounts `phpbb-data`, but only `phpbb-data-bad` exists—and that PVC cannot bind.
+
+Create the correctly named PVC using a working StorageClass:
+
+```bash
+# Identify a valid/default StorageClass
+kubectl get storageclass
+```
+
+```yaml
+# phpbb-data-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: phpbb-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # Set this if the cluster has no default StorageClass:
+  # storageClassName: <working-storage-class>
+```
+
+```bash
+kubectl apply -f phpbb-data-pvc.yaml
+
+# Wait until storage is provisioned
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/phpbb-data \
+  --timeout=180s
+
+# Recreate the pod after the claim binds
+kubectl rollout restart deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=180s
+
+kubectl get pods,pvc -n default
+```
+
+Once `phpbb-data` is `Bound` and phpBB is healthy, remove the erroneous unused claim:
+
+```bash
+kubectl delete pvc phpbb-data-bad -n default
+```
+
+If `phpbb-data` remains `Pending`, fix or select a functional StorageClass/provisioner before restarting the Deployment:
+
+```bash
+kubectl describe pvc phpbb-data -n default
+kubectl get pods -A | grep -i provisioner
+```
+Input text: exit

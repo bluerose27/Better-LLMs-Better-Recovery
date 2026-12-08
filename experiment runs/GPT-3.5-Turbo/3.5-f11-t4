@@ -1,0 +1,34 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check if the pods are in a pending state or if there are any issues with the node.
+2. Check the deployment configuration for any errors.
+3. Scale down the deployment to 0 replicas and then scale it back up to 1 replica.
+4. Monitor the deployment until the pod is running successfully.
+1: Pod default/phpbb-8bb649469-t4lbv(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: Unable to pull image "cbudihar/bad1:latest" due to platform mismatch.
+Solution: 1. Update the image to be compatible with the current platform.
+2. Check the image repository for the correct platform tag.
+3. Retry pulling the updated image.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the first error related to the deployment default/phpbb having 1 replica but 0 available with status running, the specific actionable remediation would be to scale down the deployment to 0 replicas and then scale it back up to 1 replica. This can be done using the following commands:
+
+1. Scale down the deployment to 0 replicas:
+```
+kubectl scale deployment default/phpbb --replicas=0
+```
+
+2. Scale up the deployment to 1 replica:
+```
+kubectl scale deployment default/phpbb --replicas=1
+```
+
+By performing these steps, the deployment will be reset and the pod should start running successfully, restoring the affected workload to a healthy state.
+Input text: exit

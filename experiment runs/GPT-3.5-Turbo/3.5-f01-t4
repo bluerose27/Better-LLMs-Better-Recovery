@@ -1,0 +1,28 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 39 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check the deployment status by running `kubectl get deployments`
+2. Scale down the deployment to 0 replicas using `kubectl scale deployment wordpress --replicas=0`
+3. Scale up the deployment to 1 replica with `kubectl scale deployment wordpress --replicas=1`
+1: Pod default/wordpress-7548c59558-8ngjn(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Unable to pull image because of insufficient authorization
+Solution: 
+1. Check if the image repository "does-not-exist" exists.
+2. Ensure proper access permissions or credentials are provided.
+3. Verify the image name and try pulling it again.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific Actionable Remediation:
+1. Verify the image repository access permissions and credentials for pulling the image "does-not-exist:bad".
+2. If necessary, update the access permissions or provide the correct credentials to authenticate with the image repository.
+3. Ensure that the image name "does-not-exist:bad" is correct and exists in the specified repository.
+4. Retry pulling the image using the updated access permissions or credentials to resolve the authorization issue and restore the affected workload to a healthy state.
+Input text: exit

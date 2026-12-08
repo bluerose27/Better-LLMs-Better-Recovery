@@ -1,0 +1,34 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 pod, but none are available.
+Solution: 1. Run `kubectl get pods -n default`. 2. Inspect the pod with `kubectl describe pod <pod> -n default`. 3. Fix reported image, configuration, resource, or readiness issues. 4. Verify the pod becomes Ready.
+1: Pod default/wordpress-7548c59558-fl5kx(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't pull "does-not-exist:bad": the image is missing or access is denied.
+Solution: 1. Verify the image name and tag. 2. Update the Deployment with a valid image. 3. If private, configure imagePullSecrets. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `does-not-exist:bad`. Replace it in the **Deployment**, not the individual Pod, so Kubernetes creates a healthy replacement.
+
+```bash
+# Identify the container using the invalid image.
+CONTAINER=$(kubectl get deployment wordpress -n default \
+  -o jsonpath='{.spec.template.spec.containers[?(@.image=="does-not-exist:bad")].name}')
+
+# Replace it with a valid official WordPress image.
+kubectl set image deployment/wordpress -n default \
+  "$CONTAINER=wordpress:6-apache"
+
+# Wait for the replacement Pod to become Ready.
+kubectl rollout status deployment/wordpress -n default --timeout=300s
+
+# Confirm AVAILABLE is 1.
+kubectl get deployment wordpress -n default
+```
+
+If your application requires a specific WordPress version or custom image, use that verified image instead of `wordpress:6-apache`. Also update the image in the source manifest or Helm values so a subsequent deployment does not restore the invalid reference.
+Input text: exit

@@ -1,0 +1,37 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Deployment "wordpress" in the "default" namespace has 1 replica specified, but none are running.
+Solution: Check the Deployment events for issues by running "kubectl describe deployment wordpress". If there are PullImageErrors, validate the image name in the Deployment Spec.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+	Error: The storage request for the 'wordpress-data' in Kubernetes is pending and not established yet.
+	Solution: 1. Check if a PersistentVolume is available. 2. Validate the storage class for dynamic provisioning. 3. Create a PersistentVolume that satisfies the claim or modify the claim.
+2: Pod default/wordpress-557959d8f9-8r8sz(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: None of the three nodes are available due to unbound PersistentVolumeClaims that the pod is instantly claiming, and they are not found.
+
+Solution: Confirm PersistentVolumeClaims exist and are properly bound. If not, create them and ensure storage resources are available for binding.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To fix these issues, follow these steps:
+
+1. Diagnose the issue with the Wordpress deployment: Run the command "kubectl describe deployment wordpress" to check the event logs for any errors. Make sure the correct image is specified in the deployment.
+
+2. Check the PersistentVolumeClaim (PVC): Make sure that dynamic provisioning is enabled for the storage class. If there are no available PersistentVolumes (PVs) that meet the PVC's requirements, you need to create one:
+
+    - Run "kubectl get pvc wordpress-data" and "kubectl get pv" to verify availability and binding status.
+    
+    - If no PV is available, create one that meets the PVC specifications.
+
+3. Make sure that the unbound PersistentVolumeClaims are created and properly bound:
+
+    - Run "kubectl get pvc" to confirm if the PVCs exist and are correctly bound. 
+   
+    - If the PVCs are not bound, check that the necessary storage resources are available for binding. 
+
+Remember, the PersistentVolumeClaim creates a request for storage, which must be fulfilled by a matching PersistentVolume. Therefore, understanding the storage requirements of your workload and ensuring your cluster has sufficient resources available is critical.
+Input text: exit

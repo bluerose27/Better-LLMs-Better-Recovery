@@ -1,0 +1,19 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 1. Check the logs for any error messages.
+2. Inspect the pods to see if they are in a pending state.
+3. Ensure any necessary resources are available for the pods to run successfully.
+1: Pod default/phpbb-8bb649469-t4lbv(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: Failed to pull and unpack image due to platform mismatch.
+Solution: 1. Ensure correct image repository and tag are specified. 2. Check platform compatibility of the image. 3. Pull image from the correct repository.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Actionable Remediation:
+Ensure that the correct image repository and tag are specified in the deployment configuration for the PHPBB pod. Verify that the platform compatibility of the image is supported by the environment where it is being deployed. Pull the image from the correct repository that matches the platform of the deployment environment. Once these steps are completed, redeploy the PHPBB pod to restore it to a healthy state.
+Input text: exit

@@ -1,0 +1,60 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb expects 1 replica, but none are available.
+Solution: 1. Run `kubectl get pods -n default`. 2. Check the pod with `kubectl describe pod <pod> -n default` and `kubectl logs <pod> -n default`. 3. Fix reported image, config, or readiness issues.
+1: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: PVC phpbb-data-bad is waiting for storage.
+Solution: 1. Run `kubectl describe pvc phpbb-data-bad` to check events. 2. Verify its StorageClass and provisioner work. 3. If using static storage, create a PV matching its size and access mode.
+2: Pod default/phpbb-665bb5ffdc-xglkd(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: The pod can't start because the "phpbb-data" PersistentVolumeClaim is missing.
+Solution: 1. Check the pod's namespace for the claim. 2. Create it there or fix the claim name in the workload. 3. Verify the claim is Bound and the pod starts.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root cause:** The Deployment references PVC `phpbb-data`, but that claim does not exist in `default`. The existing `phpbb-data-bad` has a different name and is also Pending, so changing the reference alone would not restore the workload.
+
+### 1. Identify usable storage and the required capacity
+```bash
+kubectl get storageclass
+kubectl get pvc phpbb-data-bad -n default -o yaml
+kubectl describe pvc phpbb-data-bad -n default
+```
+Use the existing claim’s requested capacity and access mode. Select a working StorageClass; if its provisioner is failing, repair that first.
+
+### 2. Create the claim with the name the Deployment expects
+Replace the placeholders below with the values identified above:
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: phpbb-data
+  namespace: default
+spec:
+  storageClassName: <working-storage-class>
+  accessModes:
+    - <required-access-mode>
+  resources:
+    requests:
+      storage: <required-capacity>
+```
+Save as `phpbb-data-pvc.yaml`, then apply:
+```bash
+kubectl apply -f phpbb-data-pvc.yaml
+```
+If dynamic provisioning is unavailable, provide a matching PersistentVolume instead. **If this application previously had data, bind the claim to the recovered storage rather than provisioning an empty volume.**
+
+### 3. Verify recovery
+The scheduler should automatically retry the existing Pod; a restart is normally unnecessary.
+```bash
+kubectl get pvc phpbb-data -n default -w
+# Once Bound, stop watching with Ctrl-C.
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get pods -n default
+```
+Success means `phpbb-data` is **Bound** and the Deployment has **1 available replica**. Update the source manifests or Helm values to preserve the corrected claim configuration.
+Input text: exit

@@ -1,0 +1,88 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb needs 1 replica, but no pod is ready to serve traffic.
+Solution: 1. Find the pod: kubectl get pods -n default. 2. Inspect it: kubectl describe pod <pod>. 3. Check logs: kubectl logs <pod>. 4. Fix reported startup or readiness probe errors.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: phpbb-data is waiting for storage.
+Solution: 1) Run `kubectl describe pvc phpbb-data` and check Events. 2) Verify its StorageClass and provisioner work. 3) Fix provisioning or provide a PersistentVolume matching the claim's size and access mode.
+2: Pod default/phpbb-665bb5ffdc-k6h5z(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: The pod can't run on any of the 3 nodes because its storage claim (PVC) is unbound.
+Solution: 1. Run kubectl describe pvc <name>. 2. Fix its StorageClass/provisioner or create a matching PV. 3. Wait for the PVC to become Bound.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is **the unbound `default/phpbb-data` PVC**. It prevents the pod from being scheduled, which leaves the Deployment with zero available replicas. Restarting phpBB or changing readiness probes will not fix this.
+
+### 1. Check why storage is not being provisioned
+```bash
+kubectl describe pvc phpbb-data -n default
+kubectl get pvc phpbb-data -n default -o yaml
+kubectl get storageclass
+```
+
+If the PVC references a valid StorageClass but its provisioner is failing, restore that provisioner using the error in the PVC’s Events. The existing claim should then bind automatically.
+
+### 2. If dynamic provisioning is unavailable, provide a matching PV
+
+For a **filesystem claim**, a concrete fallback is a static local volume on one of the nodes. Choose a schedulable node with sufficient durable disk space, then create the directory **on that node**:
+
+```bash
+sudo mkdir -p /mnt/phpbb-data
+# Set ownership/permissions for the UID/GID used by your phpBB container.
+```
+
+Apply the following manifest after replacing the placeholders with values from the PVC and the chosen node:
+
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: phpbb-data-pv
+spec:
+  capacity:
+    storage: <at-least-the-PVC-requested-size>
+  volumeMode: Filesystem
+  accessModes:
+    - <PVC-access-mode>
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: "<exact-PVC-storageClassName>"
+  claimRef:
+    namespace: default
+    name: phpbb-data
+  local:
+    path: /mnt/phpbb-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<chosen-node-hostname-label>"
+```
+
+Use `storageClassName: ""` if the PVC has no storage class. If the PVC specifies a selector, the PV must also carry matching labels. The chosen node must satisfy the pod’s other scheduling constraints.
+
+```bash
+kubectl apply -f phpbb-data-pv.yaml
+```
+
+**Note:** Local storage ties phpBB to that node; use your cluster’s managed storage provisioner instead if node-failure resilience is required.
+
+### 3. Verify recovery
+```bash
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/phpbb-data --timeout=120s
+
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get pvc,pods -n default
+```
+
+Once the PVC is `Bound`, Kubernetes should schedule the existing pod automatically. The expected result is a `Running`, ready phpBB pod and **1 available Deployment replica**.
+Input text: exit

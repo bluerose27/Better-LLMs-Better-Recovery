@@ -1,0 +1,47 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb expects 1 running pod, but none are available.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, resources, or probes. 4. Run `kubectl rollout restart deployment/phpbb`.
+1: Pod default/phpbb-c4fb4c47c-vlqfm(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull the image because it does not exist or access is denied.
+Solution: 1. Verify the image name and tag. 2. Push it or use an existing image. 3. For a private image, add an imagePullSecret. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `does-not-exist:bad`. Restore the Deployment’s previous known-good image revision:
+
+```bash
+kubectl rollout undo deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+kubectl get pods -n default -l app=phpbb
+```
+
+If no previous revision exists, explicitly replace the bad image with your valid phpBB image:
+
+```bash
+CONTAINER=$(kubectl get deployment/phpbb -n default \
+  -o jsonpath='{.spec.template.spec.containers[0].name}')
+
+kubectl set image deployment/phpbb -n default \
+  "${CONTAINER}=<registry>/<phpbb-image>:<valid-tag>"
+
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+```
+
+For a private registry, also attach valid pull credentials:
+
+```bash
+kubectl patch serviceaccount default -n default \
+  -p '{"imagePullSecrets":[{"name":"registry-credentials"}]}'
+```
+
+Confirm the replacement pod reaches `Running` and `READY 1/1`:
+
+```bash
+kubectl get pods -n default -w
+```
+Input text: exit

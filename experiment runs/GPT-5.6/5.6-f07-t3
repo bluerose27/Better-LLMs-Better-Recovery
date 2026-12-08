@@ -1,0 +1,76 @@
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 pod, but none is running and ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, storage, or resource errors. 4. Restart and verify the rollout.
+1: Pod default/wordpress-557959d8f9-jbgtb(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: The pod cannot start because its PersistentVolumeClaim (PVC) has no storage assigned.
+Solution: 1) Run `kubectl get pvc`. 2) Check the StorageClass. 3) Fix the provisioner or create a matching PV. 4) Wait for `Bound`, then restart the pod.
+2: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: WordPress storage claim is waiting because no matching volume is available.
+Solution: 1. Run `kubectl describe pvc wordpress-data`. 2. Check StorageClass/provisioner. 3. Create a matching PV or set a valid StorageClass. 4. Reapply the PVC and verify it is Bound.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the `wordpress-data` PVC being `Pending`, so the WordPress pod cannot be scheduled. Bind the claim to a functioning StorageClass.
+
+```bash
+# 1. Find an available StorageClass.
+kubectl get storageclass
+
+# Choose a StorageClass whose provisioner is installed and healthy.
+# Replace <storage-class> below, for example: standard, gp3, managed-csi.
+SC=<storage-class>
+
+# 2. Stop WordPress while replacing the still-unbound claim.
+kubectl scale deployment wordpress --replicas=0 -n default
+
+# Record the requested size before deleting the Pending PVC.
+SIZE=$(kubectl get pvc wordpress-data -n default \
+  -o jsonpath='{.spec.resources.requests.storage}')
+
+# Because the PVC is Pending and has never been bound, deleting it does not
+# delete application data.
+kubectl delete pvc wordpress-data -n default
+
+# 3. Recreate it using the working StorageClass.
+cat <<EOF | kubectl apply -f -
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ${SC}
+  resources:
+    requests:
+      storage: ${SIZE}
+EOF
+
+# 4. Confirm storage binds, then restart WordPress.
+kubectl wait --for=jsonpath='{.status.phase}'=Bound \
+  pvc/wordpress-data -n default --timeout=5m
+
+kubectl scale deployment wordpress --replicas=1 -n default
+kubectl rollout status deployment/wordpress -n default --timeout=5m
+kubectl get pods,pvc -n default
+```
+
+Expected final state:
+
+- `wordpress-data` is `Bound`
+- The WordPress pod is `Running` and `Ready`
+- Deployment reports `1/1` available
+
+If `kubectl get storageclass` returns no usable classes, first install/repair the cluster’s CSI storage provisioner or create a matching `PersistentVolume`; recreating the PVC alone will not resolve the issue. Also verify provisioner errors with:
+
+```bash
+kubectl describe pvc wordpress-data -n default
+kubectl get pods -A | grep -Ei 'csi|provisioner|storage'
+```
+Input text: exit

@@ -1,0 +1,56 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 54 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Your phpbb Deployment wants 1 running pod, but currently none are up and running.
+
+Solution: Check pod status (kubectl get pods), describe the pod for errors (kubectl describe pod), fix any issues (e.g., image, config, resources), and restart if needed.
+1: Pod default/phpbb-c4fb4c47c-8llc4(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't download the Docker image "does-not-exist:bad" because it doesn't exist or you don't have permission to access it.
+
+Solution: 
+1. Check if the image name and tag are correct.
+2. Make sure the image exists in the registry.
+3. If private, add image pull secrets to your cluster.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Actionable remediation:**
+
+Update the `phpbb` Deployment to use a valid and existing Docker image instead of `does-not-exist:bad`.
+
+**How to fix:**
+
+1. **Edit the Deployment:**
+
+```sh
+kubectl edit deployment phpbb
+```
+
+2. **Find the image line** (under `spec.template.spec.containers`), and replace:
+
+```yaml
+image: does-not-exist:bad
+```
+
+**with a real, working PHPBB image, e.g.,**
+
+```yaml
+image: bitnami/phpbb:latest
+```
+or
+```yaml
+image: phpbb/phpbb:latest
+```
+*(Check Docker Hub or your registry to confirm the exact tag and repo you want.)*
+
+3. **Save and exit the editor.**
+
+---
+
+**Result:**  
+Kubernetes will attempt to create a new pod with the correct image. The pod should pull the valid image successfully, start running, and your deployment (`phpbb`) will heal to the desired state with 1 healthy replica.
+Input text: exit

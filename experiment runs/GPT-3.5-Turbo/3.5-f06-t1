@@ -1,0 +1,37 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 27 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The deployment "default/phpbb" is expecting 1 replica to be running, but currently there are 0 replicas available with status running.
+Solution: 
+1. Check the logs for any error messages to identify the issue. 
+2. Scale up the number of replicas for the deployment using the command: kubectl scale deployment default/phpbb --replicas=1. 
+3. Monitor the deployment to ensure the replica is running successfully.
+1: Pod default/phpbb-665bb5ffdc-pk27c(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found.
+
+Solution: 
+1. Check if the persistent volume claim "phpbb-data" exists in the cluster.
+2. If not found, create the persistent volume claim using the correct configuration.
+3. Ensure the persistent volume is provisioned and available for use.
+2: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: PersistentVolumeClaim phpbb-data-bad is in Pending state.
+Solution: 
+1. Check if the PersistentVolume exists and is available.
+2. Ensure the PersistentVolume is not being used by another PVC.
+3. Verify if the StorageClass is accessible.
+4. Make necessary adjustments and reapply the PersistentVolumeClaim configuration.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+For the second error regarding the persistent volume claim "phpbb-data" not being found, the specific actionable remediation to solve the root cause and restore the affected workload to a healthy state would be:
+
+1. Check if the persistent volume claim "phpbb-data" exists in the cluster by running the command: kubectl get persistentvolumeclaims. If it is not found, proceed to the next step.
+2. Create the persistent volume claim "phpbb-data" using the correct configuration. You can create the persistent volume claim by applying a YAML configuration file with the necessary specifications for the claim.
+3. Ensure that the persistent volume is provisioned and available for use by checking its status and availability in the cluster.
+4. Once the persistent volume claim is successfully created and linked to the persistent volume, verify that the workload associated with "phpbb" can now access the necessary storage resources and is functioning properly.
+Input text: exit

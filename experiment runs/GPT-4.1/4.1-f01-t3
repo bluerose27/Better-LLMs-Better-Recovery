@@ -1,0 +1,45 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 53 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: You want 1 WordPress pod running, but none are up and running right now.  
+Solution: 1. Run kubectl describe deployment wordpress to check details. 2. Look for pod events/errors. 3. Fix image, resource, or config issues. 4. Reapply the deployment. 5. Check again until pod is running.
+1: Pod default/wordpress-7548c59558-px289(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes can't find or access image "does-not-exist:bad" from Docker Hub. The image may not exist or you need permissions.
+
+Solution: 1) Check the image name/tag for typos. 2) Confirm the image exists. 3) If private, set Docker image pull secrets in your Kubernetes deployment.
+2: Service default/wordpress()
+- Error: Service has not ready endpoints, pods: [Pod/wordpress-7548c59558-px289], expected 1
+Error: The Wordpress service can't connect to any healthy pods. It expects 1 ready pod, but none are available yet.
+
+Solution: Check pod wordpress-7548c59558-px289 status → Fix errors or wait for pod to become Ready → Ensure readinessProbe is set correctly.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The deployment is failing because the container image specified (`does-not-exist:bad`) does not exist or cannot be pulled from Docker Hub, resulting in a `ErrImagePull` and no running pods.
+
+**Actionable Remediation:**  
+1. Open your WordPress deployment YAML (or use `kubectl edit deployment wordpress`).
+2. **Change the image** field from `does-not-exist:bad` to a valid WordPress image, for example:
+   ```yaml
+   image: wordpress:latest
+   ```
+3. Save and apply the change (if using `kubectl edit`, it applies automatically; otherwise, use `kubectl apply -f <file>`).
+4. Watch the pod status:
+   ```sh
+   kubectl get pods -w
+   ```
+5. Confirm that a new WordPress pod is created and enters the **Running** and **Ready** state.
+6. Check the service endpoints:
+   ```sh
+   kubectl get endpoints wordpress
+   ```
+   This should now show the pod as ready.
+
+**Summary:**  
+> **Update your deployment to use a valid WordPress image (such as `wordpress:latest`). This will allow the pod to start successfully, restoring service health.**
+Input text: exit

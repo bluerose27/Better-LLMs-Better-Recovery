@@ -1,0 +1,71 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb should have 1 running pod, but none are currently available.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix image, config, resources, or probe errors. 4. Run `kubectl rollout restart deployment/phpbb`.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: phpbb-data is waiting because no suitable storage volume was found or created.
+Solution: 1. Run `kubectl describe pvc phpbb-data`. 2. Check events and StorageClass. 3. Create a matching PV or configure a working provisioner. 4. Reapply and verify.
+2: Pod default/phpbb-665bb5ffdc-qvfw8(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: The pod cannot run because its PersistentVolumeClaim (PVC) has no storage bound to it.
+Solution: 1. Run `kubectl get pvc`. 2. Check the StorageClass. 3. Create a matching PV or fix the provisioner. 4. Wait for `Bound`, then restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The Deployment is unhealthy because `phpbb-data` cannot be provisioned. Install a working storage provisioner, recreate the still-empty Pending PVC against it, and restart the Deployment.
+
+For a bare-metal/dev cluster, use the local-path provisioner:
+
+```bash
+# Record the existing PVC requirements before deleting it.
+SIZE=$(kubectl get pvc phpbb-data -n default \
+  -o jsonpath='{.spec.resources.requests.storage}')
+MODE=$(kubectl get pvc phpbb-data -n default \
+  -o jsonpath='{.spec.accessModes[0]}')
+
+# Stop pods using the claim.
+kubectl scale deployment/phpbb -n default --replicas=0
+
+# Install a dynamic storage provisioner.
+kubectl apply -f \
+  https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+
+kubectl rollout status deployment/local-path-provisioner \
+  -n local-path-storage --timeout=180s
+
+# The claim is Pending and therefore contains no persistent data.
+kubectl delete pvc phpbb-data -n default
+
+# Recreate it using the working StorageClass.
+cat <<EOF | kubectl apply -f -
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: phpbb-data
+  namespace: default
+spec:
+  accessModes:
+    - ${MODE}
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: ${SIZE}
+EOF
+
+# Start phpBB. WaitForFirstConsumer provisioning may bind the PVC only now.
+kubectl scale deployment/phpbb -n default --replicas=1
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+
+# Verify recovery.
+kubectl get pvc phpbb-data -n default
+kubectl get pods -n default -l app=phpbb -o wide
+```
+
+Expected result: `phpbb-data` becomes `Bound`, and the phpBB pod becomes `Running` and `Ready`.
+
+Also add `storageClassName: local-path` to the PVC in the workload’s Helm chart/GitOps manifest so the fix persists. For production, substitute the cluster’s supported CSI StorageClass—such as `gp3`, `standard-rwo`, or an equivalent—instead of node-local storage.
+Input text: exit

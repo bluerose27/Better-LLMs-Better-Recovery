@@ -1,0 +1,36 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress expects 1 pod, but none is ready.
+Solution: 1) Run `kubectl get pods`. 2) Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3) Fix the reported image, config, storage, resources, or probe issue. 4) Restart and verify.
+1: Pod default/wordpress-7548c59558-l8z9s(Deployment/wordpress)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull does-not-exist:bad; the image/tag is missing, private, or unauthorized.
+Solution: 1. Check the image name and tag. 2. Push it if missing. 3. For a private image, add a valid imagePullSecret to the Pod. 4. Redeploy.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The Deployment references the nonexistent image `does-not-exist:bad`. Replace it with the official WordPress image, which triggers a new rollout:
+
+```bash
+CONTAINER=$(kubectl get deployment wordpress -n default \
+  -o jsonpath='{.spec.template.spec.containers[0].name}')
+
+kubectl set image deployment/wordpress -n default \
+  "$CONTAINER=wordpress:latest"
+
+kubectl rollout status deployment/wordpress -n default --timeout=5m
+kubectl get pods -n default -l app=wordpress
+```
+
+Verify the new pod is ready:
+
+```bash
+kubectl get deployment wordpress -n default
+kubectl logs deployment/wordpress -n default --tail=100
+```
+
+For production, replace `wordpress:latest` with a tested, pinned official WordPress version tag.
+Input text: exit

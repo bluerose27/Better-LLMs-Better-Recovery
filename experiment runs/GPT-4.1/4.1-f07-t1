@@ -1,0 +1,102 @@
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: The Wordpress Deployment wants 1 pod running, but none are actually up and running.
+
+Solution: Check pod status: kubectl get pods. Inspect pod events/logs for errors: kubectl describe pod PODNAME. Fix issues (image, resources, config), then redeploy.
+1: Pod default/wordpress-557959d8f9-4p48b(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Your pod can't start because its required PersistentVolumeClaim (storage) isn't ready or can't be found on any node.
+
+Solution: 1. Check your pod's PVC name. 2. Run kubectl get pvc to verify it exists and is Bound. 3. Create or fix the PVC if missing or Pending. 4. Retry deploying your pod.
+2: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: The PersistentVolumeClaim "wordpress-data" can't bind to a PersistentVolume, so it's still waiting (Pending state).
+
+Solution: Check if a matching PersistentVolume exists (`kubectl get pv`). If not, create one with enough storage and matching access modes/storage class.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is:  
+**The PersistentVolumeClaim (PVC) `wordpress-data` is in a Pending state because there is no matching PersistentVolume (PV) available for it to bind to.**  
+Because of this, the WordPress pod cannot start, so the deployment has no running replicas.
+
+**Actionable remediation:**
+
+1. **Inspect the PVC requirements:**  
+   Run:
+   ```sh
+   kubectl get pvc wordpress-data -o yaml
+   ```
+   Note the `storageClassName`, `accessModes`, and `resources.requests.storage`.
+
+2. **Check for matching PVs:**  
+   Run:
+   ```sh
+   kubectl get pv
+   ```
+   See if any PV is available (status "Available") and matches the requirements from above (correct storage class, access modes, size).
+
+3. **If there is NO matching PV:**  
+   - **Create a PersistentVolume** that fulfills the requirements.  
+     For example (customize storageClassName (if needed), capacity, accessModes):
+
+     ```yaml
+     apiVersion: v1
+     kind: PersistentVolume
+     metadata:
+       name: wordpress-pv
+     spec:
+       capacity:
+         storage: 10Gi
+       accessModes:
+         - ReadWriteOnce
+       persistentVolumeReclaimPolicy: Retain
+       storageClassName: <replace-with-your-storage-class-or-remove-this-line>
+       hostPath:
+         path: "/mnt/data/wordpress" # example; use appropriate provisioner for your environment
+     ```
+
+     Apply this resource:
+     ```sh
+     kubectl apply -f <pv-yaml-file>
+     ```
+
+4. **If you rely on dynamic provisioning but lack a suitable StorageClass** (common in local/minikube/dev environments):  
+   - **Create a StorageClass** and associate the PVC with it, or install a dynamic provisioner for your cluster/cloud.
+
+5. **Wait and confirm the PVC is Bound:**  
+   ```sh
+   kubectl get pvc wordpress-data
+   ```
+   It should now be `Bound`. Once this happens, the WordPress pod will be scheduled and start up.
+
+---
+
+**Summary of fix:**  
+*Create a PersistentVolume (with the correct storage size, access mode, and storageClass, if required), so that the Pending PersistentVolumeClaim `wordpress-data` can bind and allow the WordPress pod to start successfully.*
+
+---
+
+**Example PV creation for common minikube usage:**
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wordpress-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/wordpress"
+```
+```sh
+kubectl apply -f wordpress-pv.yaml
+```
+
+Change to NFS, cloud, etc., as your environment requires.
+Input text: exit

@@ -1,0 +1,31 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 35 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Verify if the node where the pod should be running is ready.
+2. Check if there are any issues with scheduling the pod.
+3. Ensure the pod has not crashed or been manually deleted.
+4. Check logs for any error messages.
+1: Pod default/phpbb-c4fb4c47c-brnsh(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Unable to pull image due to insufficient authorization scope.
+Solution: 
+1. Check if the repository "does-not-exist" exists on docker.io/library.
+2. Make sure you have the necessary permissions to pull the image.
+3. Provide proper credentials or adjust your access permissions.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To solve the root cause of the issue where the pod "default/phpbb-c4fb4c47c-brnsh" is unable to pull the image due to insufficient authorization scope, the following specific actionable remediation can be implemented:
+
+1. Check the credentials and permissions associated with the repository "does-not-exist" on docker.io/library.
+2. Make sure that the necessary credentials are available to pull the image successfully.
+3. If the permissions are missing, ensure that the appropriate access permissions are granted to the user or service account attempting to pull the image.
+4. Provide the correct credentials or tokens required to authenticate and pull the image from the repository.
+5. After verifying and updating the necessary credentials and permissions, attempt to pull the image again to restore the affected workload to a healthy state.
+Input text: exit

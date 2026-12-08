@@ -1,0 +1,50 @@
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: The phpBB Deployment needs 1 pod, but none are running or ready.
+Solution: 1. Run `kubectl get pods`. 2. Check `kubectl describe pod <pod>` and `kubectl logs <pod>`. 3. Fix the reported image, config, or resource issue. 4. Restart the Deployment.
+1: Pod default/phpbb-c4fb4c47c-vlqfm(Deployment/phpbb)
+- Error: Back-off pulling image "does-not-exist:bad": ErrImagePull: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Kubernetes cannot pull the image because its name/tag is wrong, the repository is missing, or access is denied.
+Solution: 1. Verify image name/tag. 2. Push it if missing. 3. For a private image, create a registry secret. 4. Add imagePullSecrets. 5. Restart the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is the invalid image `does-not-exist:bad`. Restore the last working Deployment revision:
+
+```bash
+kubectl rollout history deployment/phpbb -n default
+kubectl rollout undo deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+kubectl get pods -n default -l app=phpbb
+```
+
+If there is no usable previous revision, set the Deployment to the exact valid phpBB image/tag from your registry:
+
+```bash
+kubectl set image deployment/phpbb \
+  'phpbb=<registry>/<repository>/phpbb:<valid-tag>' \
+  -n default
+
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+```
+
+For a private registry, also attach valid pull credentials:
+
+```bash
+kubectl create secret docker-registry phpbb-registry \
+  --docker-server=<registry> \
+  --docker-username=<username> \
+  --docker-password='<password>' \
+  -n default
+
+kubectl patch deployment phpbb -n default --type=merge \
+  -p '{"spec":{"template":{"spec":{"imagePullSecrets":[{"name":"phpbb-registry"}]}}}}'
+
+kubectl rollout restart deployment/phpbb -n default
+kubectl rollout status deployment/phpbb -n default --timeout=5m
+```
+
+Confirm the new pod reaches `Running` with `READY 1/1`; do not reuse `does-not-exist:bad`.
+Input text: exit

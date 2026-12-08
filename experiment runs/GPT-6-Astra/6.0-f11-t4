@@ -1,0 +1,54 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: phpbb expects 1 replica, but none are available.
+Solution: 1. Run kubectl get pods -n default. 2. Check kubectl describe pod <pod> -n default and kubectl logs <pod> -n default. 3. Fix reported image, configuration, or readiness issues, then redeploy.
+1: Pod default/phpbb-8bb649469-c75w5(Deployment/phpbb)
+- Error: Back-off pulling image "cbudihar/bad1:latest": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/cbudihar/bad1:latest": no match for platform in manifest: not found
+Error: cbudihar/bad1:latest doesn't support your node's OS/CPU architecture.
+Solution: 1. Check node architecture: kubectl get nodes -L kubernetes.io/arch. 2. Use Docker buildx to rebuild and push for that platform. 3. Restart the deployment.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+The root cause is an **image/platform mismatch**: `cbudihar/bad1:latest` has no image matching the node’s OS/CPU architecture. Restarting the pod alone will not fix it.
+
+**Rebuild the intended phpBB application image for the affected node’s platform, push it, and update the deployment.** Run the following from the application source directory containing its Dockerfile, with push access to `cbudihar/bad1`:
+
+```bash
+# Determine the platform required by the affected pod.
+NODE=$(kubectl get pod phpbb-8bb649469-c75w5 -n default \
+  -o jsonpath='{.spec.nodeName}')
+
+OS=$(kubectl get node "$NODE" \
+  -o jsonpath='{.metadata.labels.kubernetes\.io/os}')
+ARCH=$(kubectl get node "$NODE" \
+  -o jsonpath='{.metadata.labels.kubernetes\.io/arch}')
+
+echo "Required platform: $OS/$ARCH"
+
+# Identify the container using the incompatible image.
+CONTAINER=$(kubectl get deployment phpbb -n default \
+  -o jsonpath='{.spec.template.spec.containers[?(@.image=="cbudihar/bad1:latest")].name}')
+
+# Build and push a new, explicitly tagged image.
+IMAGE="cbudihar/bad1:platform-fix-$(date +%Y%m%d%H%M%S)"
+docker login
+docker buildx create --name phpbb-platform-builder --use
+docker buildx inspect --bootstrap
+docker buildx build --platform "$OS/$ARCH" \
+  -t "$IMAGE" --push .
+
+# Update only the affected container; this triggers a rollout.
+kubectl set image deployment/phpbb -n default "$CONTAINER=$IMAGE"
+
+# Verify recovery.
+kubectl rollout status deployment/phpbb -n default --timeout=300s
+kubectl get deployment phpbb -n default
+```
+
+Expected result: the image pulls successfully and `phpbb` reports **READY `1/1` and AVAILABLE `1`**.
+
+If eligible nodes use multiple architectures, publish a multi-platform image—for example, `--platform linux/amd64,linux/arm64`—so future rescheduling does not reproduce the failure. Also update the deployment’s source manifest or Helm values to the new image tag so subsequent releases retain the fix.
+Input text: exit

@@ -1,0 +1,68 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 49 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment "phpbb" wants 1 pod running, but none are actually running.
+
+Solution: 1. Check pod status with kubectl get pods. 2. Inspect pod events/logs for errors. 3. Fix image, resources, or configuration issues. 4. Redeploy if needed.
+1: Storage/PersistentVolumeClaim default/phpbb-data-bad()
+- Error: PersistentVolumeClaim phpbb-data-bad is in Pending state
+Error: The PersistentVolumeClaim "phpbb-data-bad" is stuck in Pending because it can't find a matching storage resource.
+
+Solution: Check if a PersistentVolume exists that meets the claim's requirements. If not, create one or adjust the claim to match available volumes.
+2: Pod default/phpbb-665bb5ffdc-rl2r4(Deployment/phpbb)
+- Error: 0/3 nodes are available: persistentvolumeclaim "phpbb-data" not found. not found
+Error: Your PHPBB pod can't start because the "phpbb-data" storage claim does not exist.
+Solution: 1. Create a PersistentVolumeClaim named "phpbb-data". 2. Apply it with kubectl. 3. Ensure it is bound. 4. Restart or redeploy your pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+The pod from your PHPBB deployment cannot start because it references a PersistentVolumeClaim named **phpbb-data**, but that claim does **not exist**. There is a claim named **phpbb-data-bad**, but it's "Pending" and not used by the Deployment.
+
+**Actionable Remediation:**
+
+1. **Create a PersistentVolumeClaim named `phpbb-data` that matches your deployment’s requirements and available PersistentVolumes.**  
+   - Example YAML (adjust storageClassName and size as needed):
+     ```yaml
+     apiVersion: v1
+     kind: PersistentVolumeClaim
+     metadata:
+       name: phpbb-data
+     spec:
+       accessModes:
+         - ReadWriteOnce
+       resources:
+         requests:
+           storage: 10Gi
+       storageClassName: <your-storage-class> # set appropriately, or remove if using default
+     ```
+
+2. **Apply the PVC:**
+   ```sh
+   kubectl apply -f path/to/phpbb-data-pvc.yaml
+   ```
+
+3. **Ensure it is Bound:**  
+   ```sh
+   kubectl get pvc phpbb-data
+   ```
+   - The `STATUS` column should be `Bound`.
+
+4. **Redeploy the PHPBB deployment (if pod does not start automatically):**
+   ```sh
+   kubectl delete pod -l app=phpbb
+   ```
+   (or scale deployment down and up)
+
+---
+
+**Summary of steps:**  
+- Provide a correct, matching PVC named **phpbb-data**  
+- Verify it binds  
+- Restart the PHPBB pod/deployment
+
+This will resolve the storage issue and allow your PHPBB workload to start and reach a healthy state.
+Input text: exit

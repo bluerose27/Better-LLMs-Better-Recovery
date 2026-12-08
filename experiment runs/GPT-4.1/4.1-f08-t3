@@ -1,0 +1,74 @@
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment wants 1 pod running, but none are active now.
+
+Solution: Check pod status with kubectl get pods. Run kubectl describe pod to see why it’s not running. Fix image names, resources, or errors, then redeploy.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: The phpbb-data PersistentVolumeClaim is still waiting for storage because no suitable PersistentVolume is available.
+
+Solution: 1. Check storage class and quota. 2. Create a PersistentVolume that matches the claim. 3. Wait for binding, then check PVC status.
+2: Pod default/phpbb-665bb5ffdc-wwk4j(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Your pod can't start because it needs storage (PersistentVolumeClaim) that isn't available or hasn't been created.
+
+Solution: 1. Check if the PersistentVolumeClaim exists. 2. Make sure it's Bound. 3. If not, create a matching PersistentVolume. 4. Reapply your pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**Root Cause:**  
+Your Deployment's Pod (`phpbb`) cannot start because its `PersistentVolumeClaim` (`phpbb-data`) is in a **Pending** state—there is **no suitable PersistentVolume** available to satisfy the claim.
+
+**Actionable Remediation:**
+
+1. **Check the needed storage parameters of your PVC:**
+   ```sh
+   kubectl get pvc phpbb-data -o yaml
+   ```
+   - Note the `storageClassName`, `accessModes`, `storage` size, and `namespace`.
+
+2. **Create a matching PersistentVolume:**
+   Create a file called `phpbb-pv.yaml` with the following (update as needed to match your PVC):
+
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolume
+   metadata:
+     name: phpbb-pv
+   spec:
+     capacity:
+       storage: 10Gi          # Match this to your PVC's 'storage' request
+     accessModes:
+       - ReadWriteOnce        # Match accessMode to your PVC
+     storageClassName: ""     # If your PVC uses a StorageClass, set this accordingly
+     hostPath:
+       path: /mnt/data/phpbb # For testing; use correct path for your environment
+     persistentVolumeReclaimPolicy: Retain
+   ```
+
+3. **Apply the PV:**
+   ```sh
+   kubectl apply -f phpbb-pv.yaml
+   ```
+
+4. **Verify PVC is Bound:**
+   ```sh
+   kubectl get pvc phpbb-data
+   ```
+   - Should display `STATUS: Bound`
+
+5. **Recheck Pod Status:**
+   ```sh
+   kubectl get pods
+   kubectl describe pod [your-pod-name]
+   ```
+   - The pod should now start running. If it doesn’t, check `kubectl describe pod` for further errors.
+
+---
+
+**Summary:**  
+Create a PersistentVolume that matches your `phpbb-data` PersistentVolumeClaim. Once the PVC is `Bound`, your Pod should start and the workload will recover.
+Input text: exit

@@ -1,0 +1,85 @@
+ 100% |███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 13 it/min)         
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: WordPress needs 1 replica, but none are available.
+Solution: 1. Run `kubectl describe pods -n default`. 2. Check logs: `kubectl logs <pod> -n default`. 3. Fix reported image, database, or readiness issues. 4. Confirm the pod becomes Ready.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: wordpress-data is waiting for storage.
+Solution: 1. Run kubectl describe pvc wordpress-data. 2. Check its StorageClass and provisioner. 3. Fix provisioning or create a PV matching its size, access mode, and class. 4. Confirm PVC is Bound.
+2: Pod default/wordpress-557959d8f9-qcx9v(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: Pod can't start on any of 3 nodes because its storage claim (PVC) is unbound.
+Solution: 1. Run kubectl describe pvc <name>. 2. Fix its StorageClass/provisioner or create a matching PV. 3. Wait for PVC status Bound; scheduling resumes.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+**The root cause is the unbound `default/wordpress-data` PVC.** It prevents the WordPress pod from being scheduled; the deployment’s zero available replicas is a consequence, not a separate application failure.
+
+### 1. Identify the missing storage dependency
+```bash
+kubectl describe pvc wordpress-data -n default
+kubectl get pvc wordpress-data -n default -o yaml
+kubectl get storageclass
+kubectl get pv
+```
+
+Check the PVC’s events and `spec.storageClassName`:
+- If a StorageClass is specified, restore its provisioner or correct the backend provisioning error reported in the events.
+- If no dynamic provisioner is available, create a PV that matches the **existing PVC’s class, requested capacity, access modes, and volume mode**.
+
+### 2. Concrete remediation: bind the existing PVC to a static PV
+
+For example, **if you have an existing NFS server with a dedicated, writable WordPress export**, create a static NFS PV. This avoids deleting the PVC or changing the deployment.
+
+Read the required values:
+```bash
+kubectl get pvc wordpress-data -n default \
+  -o jsonpath='class={.spec.storageClassName}{"\n"}capacity={.spec.resources.requests.storage}{"\n"}accessModes={.spec.accessModes}{"\n"}volumeMode={.spec.volumeMode}{"\n"}'
+```
+
+Replace the placeholders below with those values and your actual NFS backend. This example requires a `Filesystem` claim, network access to NFS from worker nodes, and NFS client support on those nodes.
+
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wordpress-data-pv
+spec:
+  capacity:
+    storage: <capacity-at-least-as-large-as-the-PVC-request>
+  volumeMode: Filesystem
+  accessModes:
+    - <access-mode-requested-by-the-PVC>
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: "<exact-PVC-storageClassName>"
+  claimRef:
+    namespace: default
+    name: wordpress-data
+  nfs:
+    server: <reachable-NFS-server-IP-or-hostname>
+    path: <dedicated-export-path>
+```
+
+Use `storageClassName: ""` if the PVC has no class. The export must have sufficient capacity and permissions for the WordPress container’s user. **If this workload previously contained data, use the original storage or restore its backup—an empty export will not recover that data.**
+
+Apply the manifest:
+```bash
+kubectl apply -f wordpress-data-pv.yaml
+```
+
+### 3. Verify recovery
+```bash
+kubectl wait -n default \
+  --for=jsonpath='{.status.phase}'=Bound \
+  pvc/wordpress-data --timeout=180s
+
+kubectl rollout status deployment/wordpress -n default --timeout=300s
+kubectl get pvc,pods,deployment -n default
+```
+
+Once the PVC becomes `Bound`, Kubernetes should automatically schedule the waiting pod. Success is `wordpress-data: Bound` and `wordpress: 1/1 available`; no deployment restart should be necessary.
+Input text: exit

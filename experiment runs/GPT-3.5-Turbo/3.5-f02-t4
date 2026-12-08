@@ -1,0 +1,29 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (2/2, 24 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check the deployment's pods with `kubectl get pods -n <namespace>`.
+2. Describe the pods for more details `kubectl describe pods -n <namespace>`.
+3. Investigate and resolve any issues preventing the pods from running.
+1: Pod default/phpbb-c4fb4c47c-h7bhg(Deployment/phpbb)
+- Error: failed to pull and unpack image "docker.io/library/does-not-exist:bad": failed to resolve reference "docker.io/library/does-not-exist:bad": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+Error: Failed to pull and unpack image due to pull access denied for a non-existing repository.
+
+Solution: 
+1. Ensure the correct image name and tag are used.
+2. Check if you have proper authorization to access the image.
+3. Update the credentials or check with the repository owner for access.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Specific actionable remediation to solve the root cause and restore the affected workload to a healthy state:
+
+1. Update the image reference in the deployment configuration file to point to a valid image repository with the correct image name and tag. 
+2. Ensure that you have the necessary permissions and proper credentials to pull the image from the repository. 
+3. If the issue persists, contact the repository owner to verify access permissions and resolve any authorization issues. 
+4. Redeploy the deployment after making the necessary changes to the image reference.
+Input text: exit

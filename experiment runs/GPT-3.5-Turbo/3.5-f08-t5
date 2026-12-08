@@ -1,0 +1,37 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 43 it/min)        
+AI Provider: openai
+
+0: Deployment default/phpbb()
+- Error: Deployment default/phpbb has 1 replicas but 0 are available with status running
+Error: Deployment default/phpbb has 1 replicas but 0 are available with status running.
+Solution: 
+1. Check the logs of the deployment for any errors.
+2. Update the deployment configuration if necessary.
+3. Ensure that the necessary resources are available for the deployment to run successfully.
+1: Storage/PersistentVolumeClaim default/phpbb-data()
+- Error: PersistentVolumeClaim phpbb-data is in Pending state
+Error: PersistentVolumeClaim phpbb-data is in Pending state.
+Solution: 
+1. Check if the PersistentVolume corresponding to the PersistentVolumeClaim is available.
+2. Ensure that the capacity and access modes specified in the PersistentVolume match the PersistentVolumeClaim.
+3. Check for any errors in the storage provisioner that may be preventing the volume from being bound.
+4. If the PersistentVolume is not available, create a new one or free up existing resources for the PersistentVolumeClaim to be fulfilled.
+2: Pod default/phpbb-665bb5ffdc-f522m(Deployment/phpbb)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check the status of the PersistentVolumeClaims.
+2. Ensure that the PersistentVolumeClaims are bound to a PersistentVolume.
+3. Verify that there are enough available nodes for scheduling the pod.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+Actionable remediation: 
+1. Check the status of the PersistentVolumeClaims for the pod `default/phpbb-665bb5ffdc-f522m`.
+2. Ensure that the PersistentVolumeClaims are bound to a PersistentVolume.
+3. Verify that there are enough available nodes for scheduling the pod.
+4. If the PersistentVolumeClaims are unbound or not found, troubleshoot the storage provisioner to address any issues preventing the binding.
+5. If necessary, create a new PersistentVolume or free up resources to fulfill the PersistentVolumeClaims.
+6. Once the PersistentVolumeClaims are successfully bound and available, the pod should be able to run on the nodes, resolving the issue.
+Input text: exit

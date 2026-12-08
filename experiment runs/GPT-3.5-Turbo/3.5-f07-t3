@@ -1,0 +1,41 @@
+ 100% |████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| (3/3, 33 it/min)        
+AI Provider: openai
+
+0: Deployment default/wordpress()
+- Error: Deployment default/wordpress has 1 replicas but 0 are available with status running
+Error: Deployment default/wordpress has 1 replicas but 0 are available with status running.
+
+Solution: 
+1. Check pods status: kubectl get pods
+2. Identify the pod causing the issue
+3. Delete pod: kubectl delete pod <pod-name>
+4. Check deployment status: kubectl get deployment
+5. Monitor deployment until all replicas are running.
+1: Storage/PersistentVolumeClaim default/wordpress-data()
+- Error: PersistentVolumeClaim wordpress-data is in Pending state
+Error: PersistentVolumeClaim wordpress-data is in Pending state.
+Solution: 
+1. Check if the requested storage resources are available in the cluster.
+2. Ensure the storage class specified in the PersistentVolumeClaim is correct.
+3. Verify if there are any issues with the storage provider or network connectivity.
+4. Retry creating the PersistentVolumeClaim after resolving any underlying issues.
+2: Pod default/wordpress-557959d8f9-56hzc(Deployment/wordpress)
+- Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+Error: 0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found.
+Solution: 
+1. Check the PersistentVolumeClaims status using kubectl get pvc.
+2. Ensure that there are enough PersistentVolumes available in the cluster.
+3. Update the pod's PersistentVolumeClaim to match an existing PersistentVolume.
+
+Interactive mode enabled [type exit to close.]
+Input text: Provide a specific actionable remediation that would solve the root cause and restore the affected workload to a healthy state
+
+To solve the root cause of the issue and restore the affected workload to a healthy state, follow these specific actionable steps:
+Error: PersistentVolumeClaim wordpress-data is in Pending state.
+
+Solution:
+1. Check if the requested storage resources are available in the cluster.
+2. Ensure the storage class specified in the PersistentVolumeClaim is correct.
+3. Verify if there are any issues with the storage provider or network connectivity.
+4. Retry creating the PersistentVolumeClaim after resolving any underlying issues.
+Input text: exit
